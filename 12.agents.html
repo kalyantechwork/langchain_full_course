@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Agents Complete Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #f43f5e;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #f43f5e;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #fff1f2;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #f43f5e;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        .react-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: #f1f4f9;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+        .react-step {
+            background: #0b1b33;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .react-arrow {
+            color: #f43f5e;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+            .react-step { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .react-arrow { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🤖 LangChain JS
+            <span>Agents</span>
+        </h1>
+        <p>Complete guide · the crown jewel of LangChain — intelligent, autonomous systems that reason, plan, and act using tools, middleware, and MCP integration.</p>
+        <div class="badge-row">
+            <span class="badge">🧠 ReAct · Reasoning + Acting</span>
+            <span class="badge">🔧 Tools · MCP · Middleware</span>
+            <span class="badge">⚡ createAgent · LangGraph</span>
+            <span class="badge">🚀 Autonomous · Production</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE AGENTS -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Agents?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">An <strong>Agent</strong> is an AI system that can reason about problems, decide which actions to take, and work iteratively towards solutions. Unlike chains (which follow a fixed path), agents make <strong>dynamic decisions</strong> about which tools to use, when to use them, and whether they even need to search your data.</p>
+        <pre><code>// A Chain (fixed path)
+User Question → Retrieve Docs → Generate Answer → Done
+
+// An Agent (dynamic reasoning)
+User Question → Agent Thinks → "Do I need a tool?" →
+  ├─ No → Answer from memory
+  └─ Yes → Choose Tool → Execute → Observe → Think Again → Answer</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🧠 dynamic reasoning</span>
+            <span class="inline-icon">🔧 tool selection</span>
+            <span class="inline-icon">🔄 iterative</span>
+            <span class="inline-icon">🎯 autonomous</span>
+            <span class="inline-icon">🧩 composable</span>
+        </div>
+    </div>
+
+    <!-- REACT PATTERN -->
+    <div class="card">
+        <h2><span class="emoji">🔄</span> The ReAct Pattern</h2>
+        <p>Agents follow the <strong>ReAct pattern</strong> — alternating between <strong>Reasoning</strong> about what to do and <strong>Acting</strong> on those decisions.</p>
+        <div class="react-flow">
+            <span class="react-step">Thought</span>
+            <span class="react-arrow">→</span>
+            <span class="react-step">Action</span>
+            <span class="react-arrow">→</span>
+            <span class="react-step">Observation</span>
+            <span class="react-arrow">→</span>
+            <span class="react-step">Repeat</span>
+            <span class="react-arrow">→</span>
+            <span class="react-step">Answer</span>
+        </div>
+        <pre><code>Thought: I need to calculate 2 + 2 first
+Action: calculator
+Action Input: {"expression": "2 + 2"}
+Observation: 4
+
+Thought: Now I need to multiply by 3
+Action: calculator
+Action Input: {"expression": "4 * 3"}
+Observation: 12
+
+Thought: The final answer is 12
+Final Answer: 12</code></pre>
+    </div>
+
+    <!-- TYPES OF AGENTS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Types of Agents</h2>
+
+    <div class="grid-2">
+        <div class="card" style="border-top:4px solid #10b981;">
+            <h3 style="margin-top:0;">⚡ createAgent (v1.0+)</h3>
+            <p>The modern standard — built on LangGraph with persistence, streaming, and human‑in‑the‑loop.</p>
+            <pre><code>import { createAgent } from "langchain";
+
+const agent = createAgent({
+  model: "openai:gpt-4o-mini",
+  tools: [weatherTool],
+  systemPrompt: "You are a helpful assistant.",
+  middleware: [loggingMiddleware],
+});
+
+const result = await agent.invoke({
+  messages: [{ role: "user", content: "What's the weather?" }],
+});</code></pre>
+        </div>
+
+        <div class="card" style="border-top:4px solid #f59e0b;">
+            <h3 style="margin-top:0;">📦 Legacy Agent Types</h3>
+            <p>Still available in <code>@langchain/classic</code>.</p>
+            <table class="comparison-table">
+                <thead><tr><th>Agent Type</th><th>Best For</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>ReAct Agent</strong></td><td>Transparent reasoning, debugging</td></tr>
+                    <tr><td><strong>OpenAI Functions</strong></td><td>High‑precision tool calling</td></tr>
+                    <tr><td><strong>Structured Chat</strong></td><td>Multi‑step tasks</td></tr>
+                    <tr><td><strong>Plan‑and‑Execute</strong></td><td>Complex projects</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="card">
+        <h2><span class="emoji">🛠️</span> Tools: The Agent's Hands</h2>
+        <p>Tools are the functions that agents can call to perform actions. They transform an agent from a "talker" into a "doer."</p>
+        <pre><code>import { DynamicStructuredTool } from "@langchain/core/tools";
+import { z } from "zod";
+
+const weatherTool = new DynamicStructuredTool({
+  name: "get_weather",
+  description: "Get current weather for a city",
+  schema: z.object({
+    city: z.string().describe("City name"),
+  }),
+  func: async ({ city }) => `${city}: 22°C, Sunny`,
+});
+
+const calculatorTool = new DynamicStructuredTool({
+  name: "calculator",
+  description: "Calculate mathematical expressions",
+  schema: z.object({
+    expression: z.string(),
+  }),
+  func: async ({ expression }) => eval(expression).toString(),
+});</code></pre>
+        <div class="code-caption"><span>🔹 Tools use Zod schemas for input validation</span></div>
+    </div>
+
+    <!-- MCP INTEGRATION -->
+    <div class="card">
+        <h2><span class="emoji">🔗</span> MCP Integration</h2>
+        <p>MCP (Model Context Protocol) is becoming the standard for connecting AI to external services. MCP servers are tool servers that expose capabilities to agents over HTTP or stdio.</p>
+        <pre><code>// MCP tools allow agents to connect to services written in ANY language!
+// TypeScript, Python, Java, C# – all can be MCP servers
+
+const mcpTools = await createMcpTools({
+  servers: [
+    {
+      name: "flight-search",
+      url: "http://localhost:3001/mcp",
+      tools: ["searchFlights", "bookFlight"],
+    },
+  ],
+});
+
+const agent = createAgent({
+  model: "openai:gpt-4o-mini",
+  tools: mcpTools,
+});</code></pre>
+        <div class="code-caption"><span>🔹 Dynamic tool discovery · Cross‑language · Real‑time streaming</span></div>
+    </div>
+
+    <!-- COMPLETE IMPLEMENTATION -->
+    <hr>
+    <h2><span class="emoji">🏗️</span> Complete Agent Implementation</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🔧 Custom Tools</h3>
+        <pre><code>// src/tools/customTools.ts
+export const TOOLS = {
+  weather: new DynamicStructuredTool({ name: "get_weather", ... }),
+  calculator: new DynamicStructuredTool({ name: "calculator", ... }),
+  search: new DynamicStructuredTool({ name: "search_knowledge_base", ... }),
+  email: new DynamicStructuredTool({ name: "send_email", ... }),
+};</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📡 MCP Tools Manager</h3>
+        <pre><code>// src/tools/mcpTools.ts
+export class MCPToolManager {
+  registerServer(definition: McpServerDefinition): void
+  async initialize(): Promise&lt;void&gt;
+  getTools(): DynamicStructuredTool[]
+
+  static getTravelServers(): McpServerDefinition[] {
+    return [
+      { id: 'flight-search', name: 'Flight Search MCP', url: '...', tools: ['searchFlights', 'bookFlight'] },
+      { id: 'hotel-search', name: 'Hotel Search MCP', url: '...', tools: ['searchHotels', 'bookHotel'] },
+    ];
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>⚡ Agent Factory</h3>
+        <pre><code>// src/agents/agentFactory.ts
+export class AgentFactory {
+  static createAgent(config: AgentConfig) {
+    const model = new ChatOpenAI({ model: config.model || "gpt-4o-mini" });
+    return createAgent({
+      model,
+      tools: config.tools || [],
+      systemPrompt: config.systemPrompt || "You are a helpful assistant.",
+      middleware: config.middleware || [],
+      responseFormat: config.responseFormat,
+    });
+  }
+
+  static createTravelAgent(tools: DynamicStructuredTool[] = []) {
+    return this.createAgent({
+      systemPrompt: `You are a travel planning assistant...`,
+      tools,
+    });
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📊 Middleware</h3>
+        <pre><code>// src/middleware/loggingMiddleware.ts
+export const loggingMiddleware = createMiddleware({
+  beforeAgent: async (state) => { console.log('Agent started'); return state; },
+  wrapModelCall: async (request, handler) => {
+    const start = Date.now();
+    const result = await handler(request);
+    console.log(`LLM call took ${Date.now() - start}ms`);
+    return result;
+  },
+  wrapToolCall: async (request, handler) => {
+    console.log(`Calling tool: ${request.toolName}`);
+    return handler(request);
+  },
+});</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🚀 Agent Service</h3>
+        <pre><code>// src/services/agentService.ts
+export class AgentService {
+  async initialize(): Promise&lt;void&gt; {
+    const allTools = [
+      ...Object.values(TOOLS),
+      ...this.mcpManager.getTools(),
+    ];
+    this.agent = AgentFactory.createTravelAgent(allTools);
+  }
+
+  async process(input: string): Promise&lt;any&gt; {
+    return this.agent.invoke({
+      messages: [{ role: "user", content: input }],
+    });
+  }
+
+  async processStream(input: string, onChunk: (chunk: string) => void): Promise&lt;void&gt; {
+    const stream = await this.agent.stream({
+      messages: [{ role: "user", content: input }],
+    });
+    for await (const chunk of stream) {
+      if (chunk.content) onChunk(chunk.content);
+    }
+  }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🛠️ Tool Design</h3>
+            <pre><code>// ✅ Good: Clear description
+const weatherTool = new DynamicStructuredTool({
+  name: "get_weather",
+  description: "Get current weather for a city. Input: city name.",
+  func: async ({ city }) => getWeather(city),
+});
+
+// ❌ Bad: Vague
+const badTool = new DynamicStructuredTool({
+  name: "do_stuff",
+  description: "Does things",
+  func: async (input) => { /* ??? */ },
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📝 System Prompts</h3>
+            <pre><code>// ✅ Good: Clear role and instructions
+const systemPrompt = `
+  You are a travel planning assistant.
+  Use available tools to help users.
+  If you don't have enough info, ask questions.
+  Always cite sources.
+`;
+
+// ❌ Bad: Vague
+const badPrompt = "You are helpful.";</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🛡️ Error Handling</h3>
+            <pre><code>const safeTool = new DynamicStructuredTool({
+  name: "safe_tool",
+  description: "Safely perform action",
+  func: async (input) => {
+    try {
+      return await riskyOperation(input);
+    } catch (error) {
+      return `Error: ${error.message}. Please try again.`;
+    }
+  },
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔄 Context Management</h3>
+            <pre><code>const conversationHistory = [];
+const result = await agent.invoke({
+  messages: [
+    ...conversationHistory,
+    { role: "user", content: input }
+  ],
+});
+conversationHistory.push({ role: "assistant", content: result.content });</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Agent Stuck in Loop</strong>
+                <p>Add iteration limits and better prompts.</p>
+                <pre><code>const agent = createAgent({ model, tools, maxIterations: 10 });</code></pre>
+            </div>
+            <div>
+                <strong>📌 Wrong Tool Selection</strong>
+                <p>Improve tool descriptions and use better prompting.</p>
+                <pre><code>const searchTool = new DynamicStructuredTool({
+  name: "search_knowledge_base",
+  description: "Use ONLY for searching the database. Do NOT use for calculations.",
+});</code></pre>
+            </div>
+            <div>
+                <strong>📌 Tool Input Validation</strong>
+                <p>Use Zod schemas for validation.</p>
+                <pre><code>schema: z.object({
+  requiredParam: z.string().min(1, "Required"),
+  optionalParam: z.number().optional(),
+})</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Agents represent the pinnacle of LangChain development. They combine all the components you've learned to create intelligent, autonomous systems that can reason, plan, and act.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Agents ≠ Chains</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ ReAct Pattern</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Tools Are Key</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ MCP Integration</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Modern: createAgent</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#fb7185; margin-top:1.8rem;">
+            <strong style="color:#fda4af;">Next steps:</strong> Build production agents with <code>createAgent</code> · Create MCP servers for your services · Add middleware for monitoring and control · Implement human‑in‑the‑loop · Deploy and monitor agents in production.
+            <br><br>
+            🎉 <strong>Congratulations!</strong> You've completed the complete LangChain journey — from document loading to autonomous agents. You now have the knowledge and tools to build sophisticated AI applications that can think, reason, and act!
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🤖 LangChain JS · Agents Complete Guide</span>
+        <span>🏆 pinnacle · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

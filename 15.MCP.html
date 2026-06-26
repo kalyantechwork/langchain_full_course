@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · MCP Complete Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #0ea5e9;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #0ea5e9;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #ecfdf5;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #0ea5e9;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        .mcp-arch {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: #f1f4f9;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+        .arch-block {
+            background: #0b1b33;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .arch-arrow {
+            color: #0ea5e9;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+            .arch-block { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .arch-arrow { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🔌 LangChain JS
+            <span>MCP</span>
+        </h1>
+        <p>Complete guide · Model Context Protocol — the open standard that's revolutionizing how AI agents discover and use tools across different languages and platforms.</p>
+        <div class="badge-row">
+            <span class="badge">🔌 Universal USB‑C for AI</span>
+            <span class="badge">🌐 Polyglot · Any Language</span>
+            <span class="badge">🔧 Tools · Resources · Prompts</span>
+            <span class="badge">📡 stdio · HTTP · SSE</span>
+        </div>
+    </div>
+
+    <!-- WHAT IS MCP -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Is MCP?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">The <strong>Model Context Protocol (MCP)</strong> is an open protocol that describes tools and data sources in a model-agnostic format, enabling LLMs to discover and use them via a structured API. Think of it as a universal "USB‑C port" for AI tools – a standardized way for agents to connect to services written in ANY language.</p>
+        <pre><code>// Without MCP: Each tool needs custom integration
+const weatherTool = new WeatherTool(apiKey);
+const stockTool = new StockTool(apiKey);
+
+// With MCP: All tools are discovered dynamically
+const tools = await mcpClient.getTools();
+// The client automatically discovers all available tools!</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🌐 polyglot</span>
+            <span class="inline-icon">🔍 dynamic discovery</span>
+            <span class="inline-icon">📋 standardized</span>
+            <span class="inline-icon">📡 streaming</span>
+            <span class="inline-icon">🔐 authentication</span>
+        </div>
+    </div>
+
+    <!-- MCP ARCHITECTURE -->
+    <div class="card">
+        <h2><span class="emoji">🏗️</span> MCP Architecture</h2>
+        <div class="mcp-arch">
+            <span class="arch-block">MCP Client</span>
+            <span class="arch-arrow">↔</span>
+            <span class="arch-block">MCP Server</span>
+            <span class="arch-arrow">↓</span>
+            <span class="arch-block">JSON‑RPC</span>
+            <span class="arch-arrow">↓</span>
+            <span class="arch-block">Tools · Resources · Prompts</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:1rem;">
+            <div>
+                <strong>📥 MCP Client</strong>
+                <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8;">
+                    <li>Discovers tools</li>
+                    <li>Calls tools</li>
+                    <li>Manages sessions</li>
+                </ul>
+            </div>
+            <div>
+                <strong>📤 MCP Server</strong>
+                <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8;">
+                    <li>Exposes Tools</li>
+                    <li>Exposes Resources</li>
+                    <li>Handles Prompts</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE CONCEPTS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">🔧</span> Core MCP Concepts</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Tools</h3>
+            <p>Executable functions that LLMs can call.</p>
+            <pre><code>server.registerTool("get_weather", {
+  title: "Weather Lookup",
+  description: "Get current weather",
+  inputSchema: {
+    city: z.string(),
+    units: z.enum(["metric", "imperial"]),
+  },
+}, async ({ city, units }) => ({
+  content: [{ type: "text", text: `${city}: 22°C` }],
+}));</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Resources</h3>
+            <p>Data exposed to LLMs (read‑only).</p>
+            <pre><code>server.registerResource("config",
+  "config://app",
+  { title: "App Config" },
+  async (uri) => ({
+    contents: [{
+      uri: uri.href,
+      text: "App configuration here",
+    }],
+  })
+);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Prompts</h3>
+            <p>Reusable templates for LLM interaction.</p>
+            <pre><code>server.registerPrompt("review-code", {
+  title: "Code Review",
+  argsSchema: { code: z.string() },
+}, ({ code }) => ({
+  messages: [{
+    role: "user",
+    content: { type: "text", text: `Review:\n${code}` },
+  }],
+}));</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Transports</h3>
+            <p>How clients and servers communicate.</p>
+            <table class="comparison-table">
+                <thead><tr><th>Transport</th><th>Best For</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>stdio</strong></td><td>Local servers</td></tr>
+                    <tr><td><strong>Streamable HTTP</strong></td><td>Remote servers</td></tr>
+                    <tr><td><strong>SSE</strong></td><td>Real‑time updates</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- COMPLETE IMPLEMENTATION -->
+    <hr>
+    <h2><span class="emoji">🏗️</span> Complete MCP Implementation</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">📦 MCP Server</h3>
+        <pre><code>// server/mcp-server.ts
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const server = new McpServer({
+  name: "demo-mcp-server",
+  version: "1.0.0",
+});
+
+// Register tools, resources, prompts...
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+console.log("🚀 MCP Server running on stdio");</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🌐 MCP Client (LangChain)</h3>
+        <pre><code>// client/mcp-client.ts
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { loadMcpTools } from "@langchain/mcp-adapters";
+import { createAgent } from "langchain";
+
+export class MCPLangChainClient {
+  async connectLocal(serverCommand: string) {
+    const transport = new StdioClientTransport({
+      command: serverCommand,
+      args: [],
+    });
+    this.client = new Client({ name: "langchain-mcp-client", version: "1.0.0" });
+    await this.client.connect(transport);
+    this.tools = await loadMcpTools("mcp-server", this.client);
+    return this;
+  }
+
+  createAgent() {
+    return createAgent({
+      llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+      tools: this.tools,
+    });
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📡 Multi-Server MCP Client</h3>
+        <pre><code>// client/multi-server-client.ts
+import { MultiServerMCPClient } from "@langchain/mcp-adapters";
+
+const client = new MultiServerMCPClient({
+  mcpServers: {
+    math: {
+      transport: "stdio",
+      command: "npx",
+      args: ["-y", "@modelcontextprotocol/server-math"],
+    },
+    weather: {
+      url: "http://localhost:3001/mcp",
+      headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+    },
+    github: {
+      transport: "sse",
+      url: "http://localhost:3002/mcp",
+      reconnect: { enabled: true, maxAttempts: 5 },
+    },
+  },
+});
+
+const tools = await client.getTools();</code></pre>
+        <div class="code-caption"><span>🔹 Connect to multiple servers simultaneously with automatic tool discovery</span></div>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">📝 Clear Schemas</h3>
+            <pre><code>// ✅ Good
+server.registerTool("get_weather", {
+  inputSchema: {
+    city: z.string().describe("City name"),
+    units: z.enum(["metric", "imperial"]).default("metric"),
+  },
+}, handler);
+
+// ❌ Bad
+server.registerTool("tool", {
+  inputSchema: { input: z.any() },
+}, handler);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🏷️ Name Prefixing</h3>
+            <pre><code>const client = new MultiServerMCPClient({
+  prefixToolNameWithServerName: true,
+  // math:calculate → math_calculate
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🛡️ Error Handling</h3>
+            <pre><code>server.registerTool("risky", {
+  inputSchema: { value: z.number() },
+}, async ({ value }) => {
+  try {
+    return await riskyApiCall(value);
+  } catch (error) {
+    return { content: [{ type: "text", text: `Error: ${error.message}` }] };
+  }
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔐 Authentication</h3>
+            <pre><code>const client = new MultiServerMCPClient({
+  mcpServers: {
+    secure: {
+      url: "https://secure.example.com/mcp",
+      headers: {
+        Authorization: `Bearer ${process.env.API_KEY}`,
+      },
+    },
+  },
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Tool Name Conflicts</strong>
+                <p>Enable <code>prefixToolNameWithServerName</code> to avoid collisions.</p>
+                <pre><code>prefixToolNameWithServerName: true</code></pre>
+            </div>
+            <div>
+                <strong>📌 Connection Failures</strong>
+                <p>Use reconnection strategies.</p>
+                <pre><code>reconnect: { enabled: true, maxAttempts: 5, delayMs: 2000 }</code></pre>
+            </div>
+            <div>
+                <strong>📌 Authentication</strong>
+                <p>Use headers or OAuth providers.</p>
+                <pre><code>headers: { Authorization: `Bearer ${process.env.API_KEY}` }</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">MCP (Model Context Protocol) is the future of AI tool integration. It enables agents to discover and use tools from any language, any platform, and any provider through a standardized protocol.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Standardized</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Polyglot</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Dynamic</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Rich</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Composable</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#38bdf8; margin-top:1.8rem;">
+            <strong style="color:#7dd3fc;">Next steps:</strong> Build MCP servers for your services · Connect LangChain agents to MCP servers · Implement multi‑server MCP clients · Add authentication and security · Deploy MCP servers in production.
+            <br><br>
+            🎉 <strong>Congratulations!</strong> You've completed the entire LangChain ecosystem journey — from loading documents to orchestrating multi‑step workflows and now connecting to MCP!
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🔌 LangChain JS · MCP Complete Guide</span>
+        <span>🌐 universal · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

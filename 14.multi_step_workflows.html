@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Multi-Step AI Workflows</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #7c3aed;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #7c3aed;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #f5f3ff;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #7c3aed;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        .workflow-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: #f1f4f9;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+        .flow-step {
+            background: #0b1b33;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .flow-arrow {
+            color: #7c3aed;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+            .flow-step { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .flow-arrow { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧩 LangChain JS
+            <span>Multi-Step AI Workflows</span>
+        </h1>
+        <p>Complete guide · orchestrate complex, multi‑stage AI processes with branching, parallelism, human‑in‑the‑loop, and state management.</p>
+        <div class="badge-row">
+            <span class="badge">🔀 Map‑Reduce · Branching</span>
+            <span class="badge">🧑‍💼 Human‑in‑the‑Loop</span>
+            <span class="badge">⚡ Parallel · Iterative</span>
+            <span class="badge">📊 LangGraph · State Machines</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE MULTI-STEP WORKFLOWS -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Multi-Step Workflows?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">A <strong>Multi-Step AI Workflow</strong> is a sequence of interconnected AI operations that work together to accomplish a complex task. Unlike simple chains (linear) or agents (autonomous loops), multi-step workflows can involve <strong>branching, parallel processing, human‑in‑the‑loop, and complex state management</strong>.</p>
+        <div class="workflow-flow">
+            <span class="flow-step">Input</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Parallel</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Decision</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Branch A</span>
+            <span class="flow-arrow">↔</span>
+            <span class="flow-step">Branch B</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Merge</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Human Review</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Output</span>
+        </div>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🔀 branching</span>
+            <span class="inline-icon">⚡ parallel</span>
+            <span class="inline-icon">🧑‍💼 human‑in‑the‑loop</span>
+            <span class="inline-icon">📊 state management</span>
+            <span class="inline-icon">🔄 iterative</span>
+        </div>
+    </div>
+
+    <!-- TYPES OF WORKFLOWS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Types of Workflows</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Map‑Reduce</h3>
+            <p>Process large datasets by splitting, processing in parallel, and combining results.</p>
+            <pre><code>const workflow = createMapReduceWorkflow({
+  mapPrompt: "Summarize this: {document}",
+  reducePrompt: "Combine summaries: {summaries}",
+  chunkSize: 10,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Branching</h3>
+            <p>Make decisions and follow different paths based on conditions.</p>
+            <pre><code>const workflow = createBranchingWorkflow({
+  condition: (input) => input.intent === "analyze",
+  trueBranch: analysisChain,
+  falseBranch: fallbackChain,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Human‑in‑the‑Loop</h3>
+            <p>Pause execution for human review and approval.</p>
+            <pre><code>const workflow = createHumanInLoopWorkflow({
+  steps: [generateContent, { human: "review" }, finalize],
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Parallel Processing</h3>
+            <p>Execute multiple steps simultaneously.</p>
+            <pre><code>const workflow = createParallelWorkflow({
+  tasks: [summarize, extract, generate],
+  merge: (results) => ({
+    summary: results[0],
+    keywords: results[1],
+  }),
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Iterative</h3>
+            <p>Repeat steps until a condition is met.</p>
+            <pre><code>const workflow = createIterativeWorkflow({
+  maxIterations: 5,
+  condition: (state) => state.quality > 0.9,
+  step: improveContent,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Graph‑Based (LangGraph)</h3>
+            <p>State machines with persistence, branching, and human‑in‑the‑loop.</p>
+            <pre><code>const graph = new StateGraph({
+  channels: {
+    messages: { value: [] },
+    context: { value: {} },
+    status: { value: "idle" },
+  },
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- COMPLETE IMPLEMENTATION -->
+    <hr>
+    <h2><span class="emoji">🔧</span> Complete Workflow Implementation</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🏗️ Workflow Builder</h3>
+        <pre><code>// src/workflows/workflowBuilder.ts
+export class WorkflowBuilder {
+  addStep(step: WorkflowStep): this
+  build(): Runnable
+  buildWithDependencies(): (input: any) => Promise&lt;any&gt;
+  createBranchingWorkflow(condition, trueBranch, falseBranch): Runnable
+  createParallelWorkflow(tasks): Runnable
+  createIterativeWorkflow(step, condition, maxIterations): Runnable
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📊 LangGraph Workflows</h3>
+        <pre><code>// src/workflows/graphWorkflows.ts
+export class GraphWorkflowBuilder {
+  addNode(name: string, node: StateNode&lt;WorkflowState&gt;): this
+  addEdge(from: string, to: string, condition?: (state) => boolean): this
+  build(): Runnable
+
+  static createDocumentProcessor(): GraphWorkflowBuilder
+  static createResearchWorkflow(): GraphWorkflowBuilder
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🧩 Workflow Nodes</h3>
+        <pre><code>// src/nodes/processingNodes.ts
+export class ProcessingNodes {
+  createSummarizationNode(): Runnable
+  createEntityExtractionNode(): Runnable
+  createQuestionGenerationNode(count: number): Runnable
+  createValidationNode(): Runnable
+}
+
+// src/nodes/decisionNodes.ts
+export class DecisionNodes {
+  createIntentClassifier(): Runnable
+  createComplexityAssessor(): Runnable
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🎛️ Workflow Orchestrator</h3>
+        <pre><code>// src/services/orchestrator.ts
+export class WorkflowOrchestrator {
+  registerWorkflow(id: string, workflow: Runnable): void
+  registerFromDefinition(definition: WorkflowDefinition): void
+  async execute(workflowId: string, input: any): Promise&lt;any&gt;
+  async *executeStream(workflowId: string, input: any): AsyncGenerator&lt;any&gt;
+  getWorkflows(): string[]
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🛡️ Design for Failure</h3>
+            <pre><code>const workflow = new GraphWorkflowBuilder()
+  .addNode('process', processNode)
+  .addNode('handle-error', errorHandler)
+  .addConditionalEdge('process', 'handle-error', (state) => state.hasError)
+  .addConditionalEdge('process', 'next', (state) => !state.hasError);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">💾 Implement Checkpointing</h3>
+            <pre><code>class CheckpointManager {
+  async saveState(workflowId: string, state: any) {
+    await redis.set(`workflow:${workflowId}:state`, JSON.stringify(state));
+  }
+  async loadState(workflowId: string) {
+    return JSON.parse(await redis.get(`workflow:${workflowId}:state`));
+  }
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📝 Log Everything</h3>
+            <pre><code>const loggingMiddleware = createMiddleware({
+  beforeNode: async (state) => {
+    console.log(`📝 Starting node: ${state.currentNode}`);
+    return state;
+  },
+  afterNode: async (state) => {
+    console.log(`✅ Completed node: ${state.currentNode}`);
+    return state;
+  },
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📊 Monitor Performance</h3>
+            <pre><code>class WorkflowMonitor {
+  async trackExecution(workflowId: string, duration: number) {
+    await metrics.track('workflow.duration', duration, { workflow: workflowId });
+    await metrics.increment('workflow.executions', { workflow: workflowId });
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 State Management Complexity</strong>
+                <p>Use LangGraph's built-in state management.</p>
+                <pre><code>const graph = new StateGraph&lt;WorkflowState&gt;({
+  channels: { messages: { value: [] }, context: { value: {} } },
+});</code></pre>
+            </div>
+            <div>
+                <strong>📌 Long-Running Workflows</strong>
+                <p>Implement async processing with webhooks.</p>
+                <pre><code>const asyncWorkflow = async (input) => {
+  const jobId = await queue.enqueue('workflow', input);
+  return { jobId, status: 'processing' };
+};</code></pre>
+            </div>
+            <div>
+                <strong>📌 Human‑in‑the‑Loop</strong>
+                <p>Pause workflow and resume on approval.</p>
+                <pre><code>.addNode('review', async (state) => {
+  const approved = await waitForHumanReview(state.generated);
+  return { ...state, approved };
+})</code></pre>
+            </div>
+            <div>
+                <strong>📌 Parallel Coordination</strong>
+                <p>Use a coordinator pattern.</p>
+                <pre><code>class ParallelCoordinator {
+  async execute(tasks) {
+    return await Promise.allSettled(tasks.map(t => t.invoke(input)));
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🧩 Workflow Composition</strong>
+                <pre><code>const composed = new GraphWorkflowBuilder()
+  .addNode('document', documentWorkflow)
+  .addNode('research', researchWorkflow)
+  .addEdge('document', 'research')
+  .build();</code></pre>
+            </div>
+            <div>
+                <strong>⚡ Dynamic Workflows</strong>
+                <pre><code>class DynamicWorkflowBuilder {
+  buildFromConfig(config: any): Runnable {
+    const steps = config.steps.map(s => this.createNode(s));
+    return RunnableSequence.from(steps);
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📡 Event‑Driven Workflows</strong>
+                <pre><code>class EventDrivenWorkflow {
+  on(event: string, workflow: Runnable) {
+    eventBus.on(event, async (data) => {
+      const result = await workflow.invoke(data);
+      eventBus.emit(`${event}.completed`, result);
+    });
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🔁 Versioned Workflows</strong>
+                <pre><code>const workflowV1 = createWorkflow({ version: '1.0.0' });
+const workflowV2 = createWorkflow({ version: '2.0.0' });
+const workflow = shouldUseV2(context) ? workflowV2 : workflowV1;</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Multi-Step AI Workflows represent the culmination of everything you've learned. They orchestrate complex AI processes with state management, branching, parallelism, and human interaction.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Start simple</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Use LangGraph</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Design for failure</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Monitor everything</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Version control</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#a78bfa; margin-top:1.8rem;">
+            <strong style="color:#c4b5fd;">Next steps:</strong> Build workflows for your use cases · Implement monitoring and observability · Add human‑in‑the‑loop for quality control · Scale workflows with parallel processing · Deploy workflows in production environments.
+            <br><br>
+            🎉 <strong>Congratulations!</strong> You've completed the entire LangChain journey — from loading documents to orchestrating complex multi‑step workflows. You now have the complete toolkit to build sophisticated AI applications that can reason, act, and scale!
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧩 LangChain JS · Multi-Step Workflows Guide</span>
+        <span>🏆 orchestration · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

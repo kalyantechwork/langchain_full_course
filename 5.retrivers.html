@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Retrievers Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #f59e0b;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #f59e0b;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #fef9e7;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #f59e0b;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧠 LangChain JS
+            <span>Retrievers</span>
+        </h1>
+        <p>Complete guide · the intelligent bridges that fetch the right information for your AI applications — from simple similarity to advanced multi‑query, compression, and hybrid retrieval.</p>
+        <div class="badge-row">
+            <span class="badge">🔍 VectorStore · MultiQuery</span>
+            <span class="badge">📦 Compression · Ensemble</span>
+            <span class="badge">🧩 SelfQuery · ParentDocument</span>
+            <span class="badge">⚡ Hybrid · Custom</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE RETRIEVERS -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Retrievers?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">A <strong>Retriever</strong> is an interface in LangChain that takes a user query (usually a string) and returns a list of relevant <strong>Documents</strong>. Think of it as your smart librarian — you ask a question, and it goes to find the most relevant books from your collection.</p>
+        <pre><code>interface BaseRetriever {
+  invoke(query: string): Promise&lt;Document[]&gt;;
+  batchInvoke(queries: string[]): Promise&lt;Document[][]&gt;;
+}</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🧩 abstraction</span>
+            <span class="inline-icon">🔄 flexibility</span>
+            <span class="inline-icon">🔗 chain integration</span>
+            <span class="inline-icon">⭐ MMR · compression · re‑ranking</span>
+        </div>
+    </div>
+
+    <!-- RETRIEVERS VS VECTOR STORES -->
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🗄️ Vector Store</h3>
+            <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8;">
+                <li><strong>What:</strong> Storage system for embeddings</li>
+                <li><strong>Focus:</strong> How to store and index vectors</li>
+                <li><strong>Methods:</strong> <code>addDocuments()</code>, <code>similaritySearch()</code></li>
+                <li><strong>Examples:</strong> Pinecone, Weaviate, Chroma</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">🔍 Retriever</h3>
+            <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8;">
+                <li><strong>What:</strong> Interface for fetching documents</li>
+                <li><strong>Focus:</strong> How to retrieve and present results</li>
+                <li><strong>Methods:</strong> <code>invoke()</code>, <code>getRelevantDocuments()</code></li>
+                <li><strong>Examples:</strong> VectorStoreRetriever, MultiQueryRetriever</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TYPES OF RETRIEVERS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">🛠️</span> Types of Retrievers</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 VectorStoreRetriever</h3>
+            <p>The simplest and most widely used — wraps a vector store.</p>
+            <pre><code>const retriever = vectorStore.asRetriever({
+  k: 5,
+  searchType: 'similarity', // or 'mmr'
+});
+const docs = await retriever.invoke("query");</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 MultiQueryRetriever</h3>
+            <p>Uses an LLM to generate multiple query variations and combines results.</p>
+            <pre><code>const retriever = new MultiQueryRetriever({
+  retriever: vectorStore.asRetriever({ k: 3 }),
+  llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+  queryCount: 5,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 ContextualCompressionRetriever</h3>
+            <p>Extracts only the most relevant parts from retrieved documents.</p>
+            <pre><code>const compressor = new LLMChainExtractor({ llm });
+const retriever = new ContextualCompressionRetriever({
+  baseRetriever,
+  compressor,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 EnsembleRetriever</h3>
+            <p>Combines multiple retrievers (e.g., semantic + keyword).</p>
+            <pre><code>const ensembleRetriever = new EnsembleRetriever({
+  retrievers: [semanticRetriever, keywordRetriever],
+  weights: [0.5, 0.5],
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 SelfQueryRetriever</h3>
+            <p>Applies metadata filters from natural language queries.</p>
+            <pre><code>const retriever = SelfQueryRetriever.fromLLM({
+  llm,
+  vectorStore,
+  attributeInfo: [
+    { name: "category", type: "string" },
+    { name: "year", type: "number" },
+  ],
+  k: 5,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 ParentDocumentRetriever</h3>
+            <p>Retrieves small chunks, but returns full parent documents for context.</p>
+            <pre><code>const retriever = new ParentDocumentRetriever({
+  vectorStore,
+  docstore,
+  childK: 5,
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- PRACTICAL IMPLEMENTATION -->
+    <hr>
+    <h2><span class="emoji">🔧</span> Practical Implementation</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🏭 Retriever Factory</h3>
+        <pre><code>// src/retrievers/retrieverFactory.ts
+export class RetrieverFactory {
+  static createRetriever(vectorStore, documents, config) {
+    switch (config.type) {
+      case 'basic': return vectorStore.asRetriever({ k: config.k });
+      case 'multi-query': return new MultiQueryRetriever({ ... });
+      case 'compression': return new ContextualCompressionRetriever({ ... });
+      case 'ensemble': return new EnsembleRetriever({ ... });
+      case 'self-query': return SelfQueryRetriever.fromLLM({ ... });
+      default: return vectorStore.asRetriever({ k: 4 });
+    }
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🔀 Hybrid Retriever (Semantic + Keyword)</h3>
+        <pre><code>// src/retrievers/hybridRetriever.ts
+export class HybridRetriever extends BaseRetriever {
+  async _getRelevantDocuments(query: string): Promise&lt;Document[]&gt; {
+    const [semanticDocs, keywordDocs] = await Promise.all([
+      this.semanticRetriever.invoke(query),
+      this.keywordRetriever.invoke(query),
+    ]);
+    // Combine and rank results with weighted scores
+    return this.combineResults(semanticDocs, keywordDocs);
+  }
+}</code></pre>
+        <div class="code-caption"><span>🔹 Best of both worlds: semantic meaning + exact keyword matches</span></div>
+    </div>
+
+    <div class="card">
+        <h3>🧠 RAG Service with Multiple Retrievers</h3>
+        <pre><code>// src/services/ragService.ts
+export class RAGService {
+  async query(question: string) {
+    const retrievedDocs = await this.retriever.invoke(question);
+    const chain = this.createQAChain();
+    const result = await chain.invoke({
+      question,
+      context: retrievedDocs.map(d => d.pageContent).join("\n\n"),
+    });
+    return {
+      answer: result.text,
+      sourceDocuments: retrievedDocs,
+      metadata: { retrievalTime, documentCount: retrievedDocs.length },
+    };
+  }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔀 Combine Methods</h3>
+            <pre><code>const ensembleRetriever = new EnsembleRetriever({
+  retrievers: [
+    vectorStore.asRetriever({ searchType: 'similarity' }),
+    vectorStore.asRetriever({ searchType: 'mmr' }),
+    BM25Retriever.fromDocuments(documents),
+  ],
+  weights: [0.4, 0.4, 0.2],
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📦 Use Compression</h3>
+            <pre><code>import { EmbeddingsFilter } from "langchain/retrievers/document_compressors/embeddings_filter";
+
+const filter = new EmbeddingsFilter({
+  embeddings,
+  similarityThreshold: 0.76,
+  k: 5,
+});
+
+const retriever = new ContextualCompressionRetriever({
+  baseRetriever,
+  compressor: filter,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🧩 Self‑Query Filtering</h3>
+            <pre><code>const attributes: AttributeInfo[] = [
+  { name: "category", description: "Document category", type: "string" },
+  { name: "year", description: "Publication year", type: "number" },
+];
+
+const retriever = SelfQueryRetriever.fromLLM({
+  llm,
+  vectorStore,
+  attributeInfo: attributes,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📊 Monitor &amp; Evaluate</h3>
+            <pre><code>class RetrieverMonitor {
+  async measure(operation: () => Promise&lt;any&gt;) {
+    const start = Date.now();
+    const result = await operation();
+    const latency = Date.now() - start;
+    this.metrics.queries++;
+    this.metrics.avgLatency = ...;
+    return result;
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🔁 Re‑Ranking</strong>
+                <pre><code>import { CohereRerank } from "langchain/retrievers/rerank";
+
+const reranker = new CohereRerank({
+  model: "rerank-english-v3.0",
+});
+
+const retriever = new ContextualCompressionRetriever({
+  baseRetriever: vectorStore.asRetriever({ k: 20 }),
+  compressor: reranker,
+});</code></pre>
+            </div>
+            <div>
+                <strong>📈 Query Expansion</strong>
+                <pre><code>class QueryExpansionRetriever extends BaseRetriever {
+  async _getRelevantDocuments(query: string) {
+    const expanded = await this.expandQuery(query);
+    const results = await Promise.all(
+      expanded.map(q => this.baseRetriever.invoke(q))
+    );
+    return this.combineAndRank(results);
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Poor Retrieval Quality</strong>
+                <p>Increase chunk size · use hybrid search · add re‑ranking · tune embeddings</p>
+            </div>
+            <div>
+                <strong>📌 Too Many Documents</strong>
+                <p>Use compression · decrease k · use MMR for diversity · add filtering</p>
+            </div>
+            <div>
+                <strong>📌 Slow Performance</strong>
+                <p>Use lower‑dimensional embeddings · implement caching · use appropriate index types</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Retrievers are the heart of any RAG application — they determine what information gets sent to your LLM. Choosing the right retriever and optimizing it for your use case can dramatically improve your application's quality.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Start simple</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Experiment with types</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Combine methods</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Monitor &amp; evaluate</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#fbbf24; margin-top:1.8rem;">
+            <strong style="color:#fcd34d;">Next steps:</strong> Build a complete RAG pipeline · Experiment with different retrievers · Implement evaluation metrics · Add caching and performance optimization · Deploy to production with monitoring.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧠 LangChain JS · Retrievers Complete Guide</span>
+        <span>🔍 intelligent · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

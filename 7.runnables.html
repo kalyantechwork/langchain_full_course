@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Runnables Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #06b6d4;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #06b6d4;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #ecfdf5;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #06b6d4;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            ⚡ LangChain JS
+            <span>Runnables</span>
+        </h1>
+        <p>Complete guide · the crown jewel of LangChain — unified interface, composable pipelines, streaming, and the foundation of LCEL.</p>
+        <div class="badge-row">
+            <span class="badge">🧩 Runnable · Sequence · Parallel</span>
+            <span class="badge">🌊 Streaming · Batch · Parallelism</span>
+            <span class="badge">🔗 Pipeline · Branch · Passthrough</span>
+            <span class="badge">📊 Monitoring · Custom Runnables</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE RUNNABLES -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Runnables?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;"><strong>Runnables</strong> are the fundamental building blocks of LangChain Expression Language (LCEL). They provide a <strong>standard interface</strong> for all components, allowing you to compose complex workflows from simple pieces.</p>
+        <pre><code>interface Runnable&lt;Input, Output&gt; {
+  invoke(input: Input): Promise&lt;Output&gt;;        // single input → output
+  batch(inputs: Input[]): Promise&lt;Output[]&gt;;    // batch processing
+  stream(input: Input): AsyncGenerator&lt;Output&gt;; // streaming output
+  pipe&lt;NewOutput&gt;(runnable: Runnable&lt;Output, NewOutput&gt;): Runnable&lt;Input, NewOutput&gt;;
+}</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🧩 unified interface</span>
+            <span class="inline-icon">🔗 composability</span>
+            <span class="inline-icon">🌊 streaming</span>
+            <span class="inline-icon">📦 batch processing</span>
+            <span class="inline-icon">⚡ parallel execution</span>
+            <span class="inline-icon">📊 observability</span>
+        </div>
+    </div>
+
+    <!-- CORE TYPES -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Core Runnable Types</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnableLambda</h3>
+            <p>Turn any function into a Runnable.</p>
+            <pre><code>const double = RunnableLambda.from&lt;number, number&gt;(
+  async (x) => x * 2
+);
+const result = await double.invoke(5); // 10</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnableSequence</h3>
+            <p>Chain multiple Runnables sequentially.</p>
+            <pre><code>const chain = RunnableSequence.from([
+  (input: string) => input.toUpperCase(),
+  (input: string) => input.split(' '),
+  (input: string[]) => input.join('-'),
+]);
+// "hello world" → "HELLO-WORLD"</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnablePassthrough</h3>
+            <p>Pass data through without modification.</p>
+            <pre><code>const chain = RunnableSequence.from([
+  RunnablePassthrough.assign({
+    processed: (input: string) => input.toUpperCase(),
+  }),
+]);
+// { input: "hello", processed: "HELLO" }</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnableParallel</h3>
+            <p>Run multiple Runnables in parallel on the same input.</p>
+            <pre><code>const parallel = new RunnableParallel({
+  upper: (input: string) => input.toUpperCase(),
+  lower: (input: string) => input.toLowerCase(),
+  length: (input: string) => input.length,
+});
+// { upper: "HELLO", lower: "hello", length: 5 }</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnableMap</h3>
+            <p>Apply a Runnable to each element of an array.</p>
+            <pre><code>const map = new RunnableMap({
+  input: (x: number) => x * 2,
+  output: (x: number) => x + 1,
+});
+// { input: [2,4,6,8], output: [2,3,4,5] }</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RunnableBranch</h3>
+            <p>Conditional logic — choose between Runnables.</p>
+            <pre><code>const branch = new RunnableBranch([
+  (input: number) => input > 0,
+  (input: number) => `positive: ${input}`,
+  (input: number) => `non-positive: ${input}`,
+]);
+// positive: 5 | non-positive: -3</code></pre>
+        </div>
+    </div>
+
+    <!-- PRACTICAL SYSTEM -->
+    <hr>
+    <h2><span class="emoji">🏗️</span> Complete Runnable System</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🔧 Custom Runnables</h3>
+        <pre><code>// src/runnables/customRunnables.ts
+export class CleanTextRunnable extends Runnable&lt;string, string&gt; {
+  async invoke(input: string): Promise&lt;string&gt; {
+    return input.replace(/&lt;[^&gt;]*&gt;/g, '').replace(/\s+/g, ' ').trim();
+  }
+}
+
+export class KeywordExtractorRunnable extends Runnable&lt;string, string[]&gt; {
+  async invoke(input: string): Promise&lt;string[]&gt; {
+    // Extract top 10 keywords from text
+  }
+}
+
+export class DocumentScorerRunnable extends Runnable&lt;Document[], Document[]&gt; {
+  async invoke(input: Document[]): Promise&lt;Document[]&gt; {
+    // Score documents based on content and metadata
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🏗️ Pipeline Builder</h3>
+        <pre><code>// src/runnables/pipelineBuilder.ts
+export class PipelineBuilder {
+  buildQAPipeline(): Runnable {
+    return RunnableSequence.from([
+      { context: (input: any) => input.context, question: (input: any) => input.question },
+      async (input: any) => prompt.format({ context: input.context, question: input.question }),
+      this.llm,
+      new StringOutputParser(),
+    ]);
+  }
+  
+  buildRAGPipeline(retriever: Runnable, formatter: Runnable): Runnable {
+    return RunnableSequence.from([
+      { semantic: retriever, keyword: keywordRetriever, question: (input) => input },
+      async (input) => ({ context: formatDocs([...input.semantic, ...input.keyword]), question: input.question }),
+      this.buildQAPipeline(),
+    ]);
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🌊 Streaming Service</h3>
+        <pre><code>// src/services/streamingService.ts
+export class StreamingService extends EventEmitter {
+  async streamResponse(input: string): Promise&lt;void&gt; {
+    const stream = await this.pipeline.stream({ input });
+    for await (const chunk of stream) {
+      this.emit('token', { token: chunk, timestamp: Date.now() });
+    }
+    this.emit('complete');
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📊 Monitoring Service</h3>
+        <pre><code>// src/services/monitoringService.ts
+export class MonitoringCallback extends BaseCallbackHandler {
+  private metrics = { totalCalls: 0, totalTime: 0, errors: 0, tokens: { prompt: 0, completion: 0 } };
+  
+  async handleLLMStart(llm: any, prompts: string[]) {
+    this.metrics.totalCalls++;
+  }
+  
+  async handleLLMEnd(output: any) {
+    this.metrics.tokens.prompt += output.llmOutput?.tokenUsage?.promptTokens || 0;
+    this.metrics.tokens.completion += output.llmOutput?.tokenUsage?.completionTokens || 0;
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🧠 RAG Pipeline with Runnables</h3>
+        <pre><code>// src/services/ragPipeline.ts
+export class RAGPipeline {
+  private pipeline: Runnable;
+  
+  constructor(private retriever: BaseRetriever, private llm: ChatOpenAI) {
+    this.pipeline = this.buildPipeline();
+  }
+  
+  private buildPipeline(): Runnable {
+    return RunnableSequence.from([
+      // Parallel retrieval and formatting
+      RunnableParallel.from({
+        context: RunnableSequence.from([
+          (input: string) => input,
+          this.retriever,
+          (docs: Document[]) => docs.map(d => d.pageContent).join('\n\n'),
+        ]),
+        question: (input: string) => input,
+      }),
+      // Format prompt and generate answer
+      async (input: any) => this.prompt.format({ context: input.context, question: input.question }),
+      this.llm,
+      new StringOutputParser(),
+    ]);
+  }
+  
+  async invoke(question: string): Promise&lt;string&gt; {
+    return this.pipeline.invoke(question);
+  }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🛡️ Error Handling</h3>
+            <pre><code>const safeRunnable = RunnableSequence.from([
+  async (input: any) => {
+    try { return await riskyOperation(input); }
+    catch (error) { return { error: error.message }; }
+  },
+]);
+
+try {
+  const result = await runnable.invoke(input);
+} catch (error) {
+  console.error('Pipeline failed:', error);
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">⚡ Batch &amp; Parallel</h3>
+            <pre><code>const results = await runnable.batch(inputs, {
+  maxConcurrency: 5,
+});
+
+// Cache expensive operations
+class CachedRunnable extends Runnable&lt;any, any&gt; {
+  private cache = new Map&lt;string, any&gt;();
+  async invoke(input: any) {
+    const key = JSON.stringify(input);
+    if (this.cache.has(key)) return this.cache.get(key);
+    const result = await this.process(input);
+    this.cache.set(key, result);
+    return result;
+  }
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🧪 Testing</h3>
+            <pre><code>class MockRunnable extends Runnable&lt;any, any&gt; {
+  constructor(private mockOutput: any) { super(); }
+  async invoke(input: any): Promise&lt;any&gt; {
+    return this.mockOutput;
+  }
+}
+
+const pipeline = RunnableSequence.from([
+  new MockRunnable("Hello"),
+  (input: string) => input.toUpperCase(),
+]);
+const result = await pipeline.invoke("world"); // "HELLO"</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔗 Composition Patterns</h3>
+            <pre><code>// Pipeline (sequential)
+const pipeline = RunnableSequence.from([step1, step2, step3]);
+
+// Parallel
+const parallel = RunnableParallel.from({
+  result1: step1,
+  result2: step2,
+});
+
+// Conditional
+const conditional = RunnableBranch.from([
+  [condition1, step1],
+  [condition2, step2],
+  step3,
+]);</code></pre>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🔁 Dynamic Pipeline Building</strong>
+                <pre><code>class DynamicPipelineBuilder {
+  buildFromConfig(config: any): Runnable {
+    const steps = [];
+    if (config.cleanText) steps.push(new CleanTextRunnable());
+    if (config.extractKeywords) steps.push(new KeywordExtractorRunnable());
+    if (config.generateResponse) steps.push(this.llm);
+    return RunnableSequence.from(steps);
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🔄 Retry Logic</strong>
+                <pre><code>class RetryRunnable extends Runnable&lt;any, any&gt; {
+  async invoke(input: any): Promise&lt;any&gt; {
+    for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
+      try { return await this.base.invoke(input); }
+      catch (e) {
+        await new Promise(r => setTimeout(r, this.delay * attempt));
+      }
+    }
+    throw lastError;
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📊 Observable Pipeline</strong>
+                <pre><code>class ObservableRunnable extends Runnable&lt;any, any&gt; {
+  private observers: ((result: any) => void)[] = [];
+  addObserver(observer: (result: any) => void) { this.observers.push(observer); }
+  async invoke(input: any) {
+    const result = await this.process(input);
+    this.observers.forEach(o => o(result));
+    return result;
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🔧 Configurable Runnables</strong>
+                <pre><code>class ConfigurableRunnable extends Runnable&lt;any, any&gt; {
+  constructor(private config: { temperature: number; maxTokens: number }) { super(); }
+  async invoke(input: any, config?: RunnableConfig): Promise&lt;any&gt; {
+    const finalConfig = { ...this.config, ...config };
+    return this.process(input, finalConfig);
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Type Mismatch</strong>
+                <p>Ensure input/output types match between chained Runnables.</p>
+                <pre><code>// ✅ Ensure compatibility
+const chain = RunnableSequence.from([
+  (input: string) => input.length, // returns number
+  (input: number) => input.toString(), // expects number
+]);</code></pre>
+            </div>
+            <div>
+                <strong>📌 Memory Leaks</strong>
+                <p>Clean up resources and avoid holding references.</p>
+                <pre><code>async invoke(input: any) {
+  const result = await process(input);
+  this.cleanup(); // Release resources
+  return result;
+}</code></pre>
+            </div>
+            <div>
+                <strong>📌 Recursion Issues</strong>
+                <p>Use iterative approaches or set depth limits.</p>
+                <pre><code>class IterativeRunnable extends Runnable&lt;any, any&gt; {
+  private maxDepth = 5;
+  async invoke(input: any) {
+    let current = input;
+    for (let i = 0; i < this.maxDepth; i++) {
+      current = await this.process(current);
+    }
+    return current;
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Runnables are the heart of LangChain Expression Language (LCEL). They provide a powerful, flexible, and unified interface for building complex AI applications from simple, composable pieces.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Unified interface</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Composability</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Streaming</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Parallel processing</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Observability</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#22d3ee; margin-top:1.8rem;">
+            <strong style="color:#67e8f9;">Next steps:</strong> Build complex pipelines with LCEL · Add streaming to your applications · Implement monitoring and observability · Create custom Runnables · Deploy production‑ready RAG systems.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>⚡ LangChain JS · Runnables Complete Guide</span>
+        <span>🧩 composable · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

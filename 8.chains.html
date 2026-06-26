@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Chains — Legacy vs. Modern</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #f97316;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #f97316;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #fff7ed;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #f97316;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        .deprecated {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        .modern {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🔗 LangChain JS
+            <span>Chains</span>
+        </h1>
+        <p>Complete guide · from legacy class‑based chains to modern LCEL pipelines — understand the evolution, migrate with confidence, and build better AI workflows.</p>
+        <div class="badge-row">
+            <span class="badge">📦 Legacy · LLMChain · Classic</span>
+            <span class="badge">⚡ Modern · LCEL · Runnable</span>
+            <span class="badge">🔀 Sequential · Parallel · Streaming</span>
+            <span class="badge">🚀 Migration · Best Practices</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE CHAINS -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Chains?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">A <strong>Chain</strong> is a sequence of calls — whether to an LLM, a tool, or a data preprocessing step. Think of it as a pipeline where the output of one step becomes the input of the next.</p>
+        <pre><code>Input → Step 1 → Step 2 → Step 3 → Output</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">🔗 sequence of operations</span>
+            <span class="inline-icon">🔄 output → input</span>
+            <span class="inline-icon">🧩 composable</span>
+            <span class="inline-icon">⚡ Runnables (modern)</span>
+        </div>
+    </div>
+
+    <!-- EVOLUTION -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">🔄</span> The Evolution: Legacy vs. Modern</h2>
+
+    <div class="grid-2">
+        <div class="card" style="border-top:4px solid #ef4444;">
+            <h3 style="margin-top:0;">📦 Legacy Approach</h3>
+            <p style="color:#dc2626; font-weight:600;">Deprecated (v0.1.17+)</p>
+            <pre><code>import { LLMChain } from "@langchain/classic/chains";
+import { ChatOpenAI } from "@langchain/openai";
+import { PromptTemplate } from "@langchain/core/prompts";
+
+const model = new ChatOpenAI({ model: "gpt-4" });
+const prompt = PromptTemplate.fromTemplate(
+  "What is a good name for a company that makes {product}?"
+);
+
+const chain = new LLMChain({ llm: model, prompt });
+const result = await chain.call({ product: "colorful socks" });</code></pre>
+            <div class="deprecated">
+                ⚠️ <strong>Deprecated</strong> — moved to <code>@langchain/classic</code>, will be removed in v1.0
+            </div>
+        </div>
+
+        <div class="card" style="border-top:4px solid #10b981;">
+            <h3 style="margin-top:0;">⚡ Modern LCEL</h3>
+            <p style="color:#16a34a; font-weight:600;">Current — Recommended</p>
+            <pre><code>import { ChatOpenAI } from "@langchain/openai";
+import { PromptTemplate } from "@langchain/core/prompts";
+import { StringOutputParser } from "@langchain/core/output_parsers";
+
+const model = new ChatOpenAI({ model: "gpt-4" });
+const prompt = PromptTemplate.fromTemplate(
+  "What is a good name for a company that makes {product}?"
+);
+
+const chain = prompt | model | new StringOutputParser();
+const result = await chain.invoke({ product: "colorful socks" });</code></pre>
+            <div class="modern">
+                ✅ <strong>Modern</strong> — uses LCEL, Runnables, and the pipe (<code>|</code>) operator
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPARISON TABLE -->
+    <div class="card">
+        <h2><span class="emoji">📋</span> Key Differences at a Glance</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr><th>Aspect</th><th>Legacy Chains</th><th>Modern LCEL</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Syntax</strong></td><td>Class-based (<code>new LLMChain()</code>)</td><td>Functional pipe (<code>prompt | model</code>)</td></tr>
+                <tr><td><strong>Flexibility</strong></td><td>Rigid, hard to compose</td><td>Highly composable</td></tr>
+                <tr><td><strong>Streaming</strong></td><td>Limited or manual</td><td>Built‑in</td></tr>
+                <tr><td><strong>Async / Batch</strong></td><td>Inconsistent</td><td>Native support</td></tr>
+                <tr><td><strong>Debugging</strong></td><td>Harder</td><td>Better with LangSmith</td></tr>
+                <tr><td><strong>Status</strong></td><td>Deprecated (v0.1.17+)</td><td>Active development</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LEGACY CHAINS -->
+    <div class="card">
+        <h2><span class="emoji">🏛️</span> Legacy Chains (What's Deprecated)</h2>
+        <p>The <code>@langchain/classic</code> package contains all the old abstractions that have been moved out of the main <code>langchain</code> package.</p>
+        <pre><code>import { 
+  LLMChain,
+  ConversationalRetrievalQAChain,
+  RetrievalQAChain,
+  StuffDocumentsChain,
+  MapReduceDocumentsChain,
+  RefineDocumentsChain
+} from "@langchain/classic/chains";</code></pre>
+        <div class="deprecated">
+            ⚠️ <strong>Warning</strong>: These classes were deprecated in LangChain 0.1.17 and will be removed in version 1.0.
+        </div>
+        <h3>Why Were They Deprecated?</h3>
+        <ul style="margin:0.5rem 0 0 1.5rem; line-height:1.8;">
+            <li><strong>Limited Composability</strong> — hard to combine multiple chains</li>
+            <li><strong>No Native Streaming</strong> — couldn't stream responses easily</li>
+            <li><strong>Inconsistent Interfaces</strong> — different chains had different APIs</li>
+            <li><strong>Poor Async Support</strong> — batch processing was cumbersome</li>
+        </ul>
+    </div>
+
+    <!-- MODERN LCEL -->
+    <div class="card">
+        <h2><span class="emoji">🌟</span> Modern LCEL Chains</h2>
+        
+        <h3>1. Basic Chain (Simple Pipeline)</h3>
+        <pre><code>const prompt = PromptTemplate.fromTemplate("Describe a perfect day in {city}.");
+const model = new ChatOpenAI({ model: "gpt-4o-mini" });
+const chain = prompt | model;
+const result = await chain.invoke({ city: "Paris" });</code></pre>
+
+        <h3>2. Multi-Step Pipeline</h3>
+        <pre><code>const summarizeChain = summarizePrompt | model | new StringOutputParser();
+const translateChain = translatePrompt | model | new StringOutputParser();
+
+const fullChain = 
+  summarizeChain |
+  (summary => ({ summary })) |
+  translateChain;</code></pre>
+
+        <h3>3. Built-in LCEL Chain Constructors</h3>
+        <pre><code>import { createRetrievalChain } from "langchain/chains";
+import { createStuffDocumentsChain } from "langchain/chains";
+
+const documentChain = createStuffDocumentsChain({ llm: model, prompt: qaPrompt });
+const retrievalChain = createRetrievalChain({ retriever, combineDocsChain: documentChain });
+
+const result = await retrievalChain.invoke({ input: "What is machine learning?" });</code></pre>
+
+        <h3>4. Parallel Chains</h3>
+        <pre><code>const parallelChain = new RunnableParallel({
+  summary: summarizeChain,
+  keywords: keywordExtractor,
+  sentiment: sentimentAnalyzer,
+});
+const result = await parallelChain.invoke(text);
+// { summary: "...", keywords: [...], sentiment: "..." }</code></pre>
+    </div>
+
+    <!-- WHY LCEL IS BETTER -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Why LCEL Is Better</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🌊 Built‑in Streaming</strong>
+                <pre><code>for await (const chunk of chain.stream({ input: "Hello" })) {
+  process.stdout.write(chunk);
+}</code></pre>
+            </div>
+            <div>
+                <strong>📦 Native Batch</strong>
+                <pre><code>const results = await chain.batch([
+  { input: "Hello" },
+  { input: "Goodbye" },
+]);</code></pre>
+            </div>
+            <div>
+                <strong>🔍 Easy Debugging</strong>
+                <pre><code>const chain = 
+  prompt |
+  (input => { console.log('Prompt:', input); return input; }) |
+  model |
+  parser;</code></pre>
+            </div>
+            <div>
+                <strong>🔄 Retry &amp; Fallback</strong>
+                <pre><code>const robustChain = chain
+  .withRetry({ maxAttempts: 3 })
+  .withFallbacks([fallbackChain]);</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- MIGRATION GUIDE -->
+    <div class="card">
+        <h2><span class="emoji">🔧</span> Migration Guide</h2>
+        
+        <h3>From Legacy LLMChain</h3>
+        <pre><code>// ❌ Before (Legacy)
+const chain = new LLMChain({ llm: model, prompt: promptTemplate });
+const result = await chain.call({ input: "Hello" });
+
+// ✅ After (Modern)
+const chain = promptTemplate | model | new StringOutputParser();
+const result = await chain.invoke({ input: "Hello" });</code></pre>
+
+        <h3>From Sequential Chain</h3>
+        <pre><code>// ❌ Before (Legacy)
+const chain = new SimpleSequentialChain({ chains: [chain1, chain2, chain3] });
+
+// ✅ After (Modern)
+const chain = chain1 | chain2 | chain3;</code></pre>
+
+        <div class="tip-box">
+            <strong>💡 Pro Tip:</strong> If you need to maintain legacy code, install <code>@langchain/classic</code>. But new projects should <strong>always use LCEL</strong>.
+        </div>
+    </div>
+
+    <!-- WHEN TO USE WHAT -->
+    <div class="card">
+        <h2><span class="emoji">🎯</span> When to Use What</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr><th>Scenario</th><th>Recommendation</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>New Projects</strong></td><td>✅ Use LCEL (<code>prompt | model</code>)</td></tr>
+                <tr><td><strong>Existing Legacy Code</strong></td><td>🔄 Migrate gradually to LCEL</td></tr>
+                <tr><td><strong>Quick Prototypes</strong></td><td>⚡ LCEL is more concise</td></tr>
+                <tr><td><strong>Complex Workflows</strong></td><td>🧩 LCEL with LangGraph</td></tr>
+                <tr><td><strong>Maintenance</strong></td><td>📦 Use <code>@langchain/classic</code> temporarily</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PRO TIPS -->
+    <div class="card">
+        <h2><span class="emoji">💡</span> Pro Tips</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>1. Always Use Output Parsers</strong>
+                <pre><code>// ✅ Do this
+const chain = prompt | model | new StringOutputParser();
+
+// ❌ Don't do this
+const chain = prompt | model; // returns Message object</code></pre>
+            </div>
+            <div>
+                <strong>2. Leverage Parallel Processing</strong>
+                <pre><code>const parallel = RunnableParallel.from({
+  answer: qaChain,
+  confidence: confidenceChain,
+  sources: sourceChain,
+});
+const result = await parallel.invoke(question);</code></pre>
+            </div>
+            <div>
+                <strong>3. Use Passthrough for Debugging</strong>
+                <pre><code>import { RunnablePassthrough } from "@langchain/core/runnables";
+
+const chain = RunnableSequence.from([
+  { input: new RunnablePassthrough(), processed: preprocessor },
+  // ...
+]);</code></pre>
+            </div>
+            <div>
+                <strong>4. Add Retry Logic</strong>
+                <pre><code>const robustChain = chain.withRetry({
+  maxAttempts: 3,
+  onFailedAttempt: (error) => console.log('Retry:', error),
+});</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Chains have evolved from rigid classes to flexible, composable pipelines. <strong>LCEL is the future</strong> of LangChain development. It provides a cleaner syntax, better performance, and more features than the legacy approach.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Legacy Chains are deprecated</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Modern uses LCEL with <code>|</code></span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Streaming · Batch · Async</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Use <code>@langchain/classic</code> only for legacy</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#fb923c; margin-top:1.8rem;">
+            <strong style="color:#fdba74;">Next steps:</strong> Refactor existing <code>LLMChain</code> code to LCEL · Use <code>createRetrievalChain</code> for RAG · Explore parallel processing with <code>RunnableParallel</code> · Add streaming to your applications.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🔗 LangChain JS · Chains — Legacy vs. Modern Guide</span>
+        <span>⚡ LCEL · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

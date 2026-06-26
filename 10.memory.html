@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Memory Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #14b8a6;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #14b8a6;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #ecfdf5;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #14b8a6;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧠 LangChain JS
+            <span>Memory</span>
+        </h1>
+        <p>Complete guide · give your AI applications the ability to remember, maintain context, and have truly intelligent conversations.</p>
+        <div class="badge-row">
+            <span class="badge">💾 Buffer · Window · Summary</span>
+            <span class="badge">🧩 Token · Vector · Entity</span>
+            <span class="badge">🧠 Combined · Custom</span>
+            <span class="badge">💿 Persistence · Redis · File</span>
+        </div>
+    </div>
+
+    <!-- WHAT IS MEMORY -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Is Memory?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;"><strong>Memory</strong> is the component that stores and manages conversation history, enabling your AI application to maintain context across multiple interactions. Think of it as the "short‑term and long‑term memory" of your AI system.</p>
+        <pre><code>// Without Memory (stateless)
+User: "What's my name?"
+AI: "I don't know, you haven't told me."
+
+// With Memory (stateful)
+User: "My name is John."
+AI: "Nice to meet you, John!"
+
+User: "What's my name?"
+AI: "Your name is John."</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">💬 conversation context</span>
+            <span class="inline-icon">🎯 personalization</span>
+            <span class="inline-icon">🌀 coherence</span>
+            <span class="inline-icon">🚫 reduced repetition</span>
+            <span class="inline-icon">✨ better UX</span>
+        </div>
+    </div>
+
+    <!-- TYPES OF MEMORY -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Types of Memory</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 BufferMemory</h3>
+            <p>Stores entire conversation history.</p>
+            <pre><code>const memory = new BufferMemory();
+await memory.saveContext({ input: "Hi" }, { output: "Hello!" });
+const vars = await memory.loadMemoryVariables();
+// history: "Human: Hi\nAI: Hello!"</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 BufferWindowMemory</h3>
+            <p>Sliding window — keeps only last K messages.</p>
+            <pre><code>const memory = new BufferWindowMemory({ k: 3 });
+// Only last 3 messages are retained</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 SummaryBufferMemory</h3>
+            <p>Summarizes older messages while keeping recent ones in full.</p>
+            <pre><code>const memory = new SummaryBufferMemory({
+  llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+  maxTokenLimit: 2000,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 ConversationSummaryMemory</h3>
+            <p>Maintains a running summary of the conversation.</p>
+            <pre><code>const memory = new ConversationSummaryMemory({
+  llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 VectorStoreMemory</h3>
+            <p>Stores memories in a vector store for semantic retrieval.</p>
+            <pre><code>const memory = new VectorStoreMemory({
+  vectorStore: new MemoryVectorStore(new OpenAIEmbeddings()),
+  k: 5,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 EntityMemory</h3>
+            <p>Stores information about specific entities (people, places, things).</p>
+            <pre><code>const memory = new EntityMemory({
+  llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- PRACTICAL SYSTEM -->
+    <hr>
+    <h2><span class="emoji">🔧</span> Complete Memory System</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🏭 Memory Factory</h3>
+        <pre><code>// src/memories/memoryFactory.ts
+export class MemoryFactory {
+  static createMemory(config: MemoryConfig): BaseMemory {
+    switch (config.type) {
+      case 'buffer': return new BufferMemory(config);
+      case 'buffer-window': return new BufferWindowMemory({ k: config.k || 5 });
+      case 'summary': return new ConversationSummaryMemory({ llm, maxTokenLimit: config.maxTokenLimit });
+      case 'token-buffer': return new ConversationTokenBufferMemory({ llm, maxTokenLimit: config.maxTokenLimit });
+      case 'vector-store': return new VectorStoreMemory({ vectorStore, k: config.vectorStoreK });
+      case 'entity': return new EntityMemory({ llm });
+      case 'combined': return new CombinedMemory({ memories: [...] });
+      default: throw new Error(`Unsupported: ${config.type}`);
+    }
+  }
+
+  static getMemoryForUseCase(useCase: string): BaseMemory {
+    const useCaseConfigs = {
+      'chat': { type: 'buffer-window', k: 10 },
+      'qa': { type: 'summary', maxTokenLimit: 1000 },
+      'assistant': { type: 'combined', k: 5 },
+      'entity-extraction': { type: 'entity' },
+      'long-conversation': { type: 'token-buffer', maxTokenLimit: 2000 },
+    };
+    return this.createMemory(useCaseConfigs[useCase] || { type: 'buffer' });
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🧩 Custom Memory Types</h3>
+        <pre><code>// src/memories/customMemory.ts
+export class SentimentAwareMemory extends BaseMemory {
+  async saveContext(input: any, output: any) {
+    // Save messages and analyze sentiment
+    const sentiment = await this.analyzeSentiment(input.input);
+    this.sentimentHistory.push(sentiment);
+  }
+}
+
+export class TimeAwareMemory extends BaseMemory {
+  // Weight messages by recency
+  async loadMemoryVariables() {
+    const weighted = this.messages.map(msg => ({
+      ...msg,
+      weight: Math.exp(-age / (this.decayRate * 1000)),
+    }));
+    // Return top weighted messages
+  }
+}
+
+export class ContextualMemory extends BaseMemory {
+  // Track topic, participants, location, etc.
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>💾 Memory Persistence Service</h3>
+        <pre><code>// src/services/memoryPersistence.ts
+export class MemoryPersistenceService {
+  async save(userId: string, memory: BaseMemory) {
+    const key = `${this.namespace}:${userId}`;
+    const memoryState = await this.serializeMemory(memory);
+    await this.redis.set(key, memoryState);
+  }
+
+  async load(userId: string, memory: BaseMemory) {
+    const key = `${this.namespace}:${userId}`;
+    const memoryState = await this.redis.get(key);
+    if (memoryState) await this.deserializeMemory(memory, memoryState);
+  }
+
+  async delete(userId: string) { /* ... */ }
+}
+
+// File-based persistence also available</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>💬 Conversation Service</h3>
+        <pre><code>// src/services/conversationService.ts
+export class ConversationService {
+  async sendMessage(message: string): Promise&lt;string&gt; {
+    const memoryVars = await this.memory.loadMemoryVariables();
+    
+    const chain = RunnableSequence.from([
+      {
+        input: (input: any) => input.message,
+        history: async () => memoryVars.history || '',
+      },
+      prompt,
+      this.llm,
+      new StringOutputParser(),
+    ]);
+
+    const response = await chain.invoke({ message });
+    await this.memory.saveContext({ input: message }, { output: response });
+    await this.persistence.save(this.userId, this.memory);
+    
+    return response;
+  }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🎯 Choose the Right Memory</h3>
+            <pre><code>// Short conversations
+const memory = new BufferWindowMemory({ k: 5 });
+
+// Long conversations
+const memory = new ConversationSummaryMemory({ llm });
+
+// Semantic retrieval
+const memory = new VectorStoreMemory({ vectorStore, k: 5 });
+
+// Entity tracking
+const memory = new EntityMemory({ llm });</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📦 Manage Token Limits</h3>
+            <pre><code>const memory = new ConversationTokenBufferMemory({
+  llm: new ChatOpenAI({ model: "gpt-4o-mini" }),
+  maxTokenLimit: 2000,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">💾 Implement Persistence</h3>
+            <pre><code>// Save memory state
+await persistence.save('user-id', memory);
+
+// Load memory state
+await persistence.load('user-id', memory);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🧠 Use Combined Memory</h3>
+            <pre><code>const memory = new CombinedMemory({
+  memories: [
+    new BufferWindowMemory({ k: 5 }),
+    new ConversationSummaryMemory({ llm }),
+    new EntityMemory({ llm }),
+  ],
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Memory Growing Too Large</strong>
+                <p>Use <code>BufferWindowMemory</code> or <code>SummaryBufferMemory</code> to limit size.</p>
+                <pre><code>const memory = new BufferWindowMemory({ k: 10 });</code></pre>
+            </div>
+            <div>
+                <strong>📌 Losing Important Context</strong>
+                <p>Use <code>SummaryBufferMemory</code> or <code>EntityMemory</code> to preserve key info.</p>
+                <pre><code>const memory = new SummaryBufferMemory({ llm, maxTokenLimit: 2000 });</code></pre>
+            </div>
+            <div>
+                <strong>📌 Memory Not Shared Across Sessions</strong>
+                <p>Implement persistence with Redis or file storage.</p>
+                <pre><code>await persistence.save(userId, memory);
+await persistence.load(userId, memory);</code></pre>
+            </div>
+            <div>
+                <strong>📌 Memory Conflicts (Multi-User)</strong>
+                <p>Use separate memory instances per user.</p>
+                <pre><code>const memoryMap = new Map();
+async function getUserMemory(userId) {
+  if (!memoryMap.has(userId)) {
+    const memory = new BufferMemory();
+    await persistence.load(userId, memory);
+    memoryMap.set(userId, memory);
+  }
+  return memoryMap.get(userId);
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🧠 Memory + RAG</strong>
+                <pre><code>class RAGWithMemory {
+  async processQuery(query: string) {
+    const memory = await this.memory.loadMemoryVariables();
+    const docs = await this.retriever.invoke(query);
+    const context = this.combineContext(memory, docs);
+    return this.generateResponse(query, context);
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📝 Summarizing Memory</strong>
+                <pre><code>class SummarizingMemory extends BaseMemory {
+  async saveContext(input, output) {
+    this.messages.push({ input, output });
+    if (this.messages.length > 10) {
+      await this.generateSummary();
+    }
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🎯 Preference Memory</strong>
+                <pre><code>class PreferenceMemory extends BaseMemory {
+  async extractPreferences(text) {
+    const response = await llm.invoke(
+      `Extract preferences from: "${text}". Return as JSON.`
+    );
+    Object.assign(this.preferences, JSON.parse(response));
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📊 Memory Monitoring</strong>
+                <pre><code>class MemoryMonitor {
+  async logMemoryStats(memory) {
+    const vars = await memory.loadMemoryVariables();
+    console.log({
+      keys: Object.keys(vars),
+      size: JSON.stringify(vars).length,
+      messageCount: vars.history?.split('\n').length || 0,
+    });
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Memory is what transforms stateless LLM APIs into truly conversational AI systems. By implementing the right memory strategy, you can create applications that remember, learn, and adapt to users over time.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Choose wisely</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Manage size</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Persist state</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Combine strategies</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#2dd4bf; margin-top:1.8rem;">
+            <strong style="color:#5eead4;">Next steps:</strong> Implement memory in your RAG applications · Add persistence with Redis · Build multi‑user conversation systems · Create custom memory types · Monitor and optimize memory usage.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧠 LangChain JS · Memory Complete Guide</span>
+        <span>💬 conversational · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

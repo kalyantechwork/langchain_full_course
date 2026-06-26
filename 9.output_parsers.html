@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Output Parsers Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #8b5cf6;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #f5f3ff;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #8b5cf6;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧩 LangChain JS
+            <span>Output Parsers</span>
+        </h1>
+        <p>Complete guide · transform raw LLM responses into structured, type‑safe, and actionable data for your applications.</p>
+        <div class="badge-row">
+            <span class="badge">📊 Structured · JSON · Zod</span>
+            <span class="badge">🛠️ Custom · Fixing · Retry</span>
+            <span class="badge">📧 Email · URL · Sentiment</span>
+            <span class="badge">✅ Validation · Type Safety</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE OUTPUT PARSERS -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Output Parsers?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;"><strong>Output Parsers</strong> are components that take the raw output from an LLM (which is just text) and transform it into a more structured format that your application can work with easily.</p>
+        <pre><code>// Raw LLM Output (just text)
+const rawOutput = "The capital of France is Paris.";
+
+// Parsed Output (structured data)
+const parsedOutput = {
+  country: "France",
+  capital: "Paris",
+  confidence: 0.95
+};</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">📦 structured data</span>
+            <span class="inline-icon">🛡️ type safety</span>
+            <span class="inline-icon">✅ validation</span>
+            <span class="inline-icon">🔄 error handling</span>
+            <span class="inline-icon">📋 consistency</span>
+        </div>
+    </div>
+
+    <!-- TYPES OF PARSERS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Types of Output Parsers</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 StringOutputParser</h3>
+            <p>Simplest — returns the string content.</p>
+            <pre><code>const parser = new StringOutputParser();
+const result = await parser.invoke("Hello, world!");
+// "Hello, world!"</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 CommaSeparatedListParser</h3>
+            <p>Parses comma-separated values into an array.</p>
+            <pre><code>const parser = new CommaSeparatedListOutputParser();
+const result = await parser.invoke("apple, banana, orange");
+// ["apple", "banana", "orange"]</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 StructuredOutputParser</h3>
+            <p>Powerful — defines a JSON schema using Zod.</p>
+            <pre><code>const schema = z.object({
+  name: z.string(),
+  age: z.number(),
+});
+const parser = StructuredOutputParser.fromZodSchema(schema);
+const result = await parser.invoke(json);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 OutputFixingParser</h3>
+            <p>Automatically fixes malformed JSON responses.</p>
+            <pre><code>const fixingParser = OutputFixingParser.fromLLM(
+  baseParser,
+  new ChatOpenAI({ model: "gpt-4o-mini" })
+);
+const result = await fixingParser.invoke(brokenJSON);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 RetryOutputParser</h3>
+            <p>Retries parsing with a fresh LLM call if initial fails.</p>
+            <pre><code>const retryParser = RetryOutputParser.fromLLM(
+  baseParser,
+  llm
+);
+const result = await retryParser.invoke(rawResponse);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 Custom Output Parser</h3>
+            <p>Build your own for special use cases.</p>
+            <pre><code>class DateParser extends BaseOutputParser&lt;Date&gt; {
+  async parse(text: string): Promise&lt;Date&gt; {
+    const date = new Date(text);
+    if (isNaN(date.getTime())) throw new Error('Invalid date');
+    return date;
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- PRACTICAL SYSTEM -->
+    <hr>
+    <h2><span class="emoji">🔧</span> Complete Output Parser System</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🧩 Custom Parsers</h3>
+        <pre><code>// src/parsers/customParsers.ts
+export class EmailExtractorParser extends BaseOutputParser&lt;string[]&gt; {
+  async parse(text: string): Promise&lt;string[]&gt; {
+    const regex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+    const matches = text.match(regex) || [];
+    return [...new Set(matches)];
+  }
+}
+
+export class SentimentParser extends BaseOutputParser&lt;{
+  sentiment: 'positive' | 'neutral' | 'negative';
+  score: number;
+  confidence: number;
+}&gt; {
+  async parse(text: string) {
+    // Parse sentiment from structured text
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🏭 Parser Factory</h3>
+        <pre><code>// src/parsers/parserFactory.ts
+export class ParserFactory {
+  static createParser(config: ParserConfig): BaseOutputParser {
+    switch (config.type) {
+      case 'string': return new StringOutputParser();
+      case 'list': return new CommaSeparatedListOutputParser();
+      case 'structured': return StructuredOutputParser.fromZodSchema(config.schema);
+      case 'email': return new EmailExtractorParser();
+      case 'sentiment': return new SentimentParser();
+      default: throw new Error(`Unsupported: ${config.type}`);
+    }
+  }
+
+  static schemas = {
+    person: z.object({
+      name: z.string(),
+      age: z.number(),
+      email: z.string().email(),
+      occupation: z.string(),
+    }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+      category: z.string(),
+      features: z.array(z.string()),
+    }),
+    review: z.object({
+      sentiment: z.enum(['positive', 'neutral', 'negative']),
+      rating: z.number().min(1).max(5),
+      summary: z.string(),
+      pros: z.array(z.string()),
+      cons: z.array(z.string()),
+    }),
+  };
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>✅ Validation Service</h3>
+        <pre><code>// src/validators/schemaValidators.ts
+export class SchemaValidator {
+  async validate<T>(data: any, schema: z.ZodSchema): Promise&lt;T&gt; {
+    return schema.parse(data) as T;
+  }
+
+  async validateWithRetry&lt;T&gt;(
+    parser: BaseOutputParser&lt;T&gt;,
+    input: string,
+    schema: z.ZodSchema,
+    maxRetries: number = 3
+  ): Promise&lt;T&gt; {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const parsed = await parser.parse(input);
+        return await this.validate(parsed, schema);
+      } catch (error) {
+        if (attempt === maxRetries) throw error;
+      }
+    }
+    throw new Error('Max retries exceeded');
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🔍 Extraction Service</h3>
+        <pre><code>// src/services/extractionService.ts
+export class ExtractionService {
+  async extract&lt;T&gt;(
+    text: string,
+    parserConfig: ParserConfig,
+    options: { retry?: boolean; fix?: boolean } = {}
+  ): Promise&lt;ExtractionResult&lt;T&gt;&gt; {
+    const parser = ParserFactory.createRobustParser(parserConfig, this.llm);
+    const prompt = this.buildPrompt(parser);
+    const response = await this.llm.invoke(
+      await prompt.format({ text, format_instructions: parser.getFormatInstructions() })
+    );
+    const parsed = await parser.parse(response.content);
+    return {
+      data: parsed,
+      raw: response.content,
+      metadata: { tokens: response.usage_metadata?.total_tokens || 0 },
+    };
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>🔗 Parsing Chains</h3>
+        <pre><code>// src/chains/parsingChains.ts
+export class ParsingChains {
+  createExtractionChain&lt;T&gt;(config: ParserConfig): RunnableSequence {
+    const parser = ParserFactory.createParser(config);
+    const prompt = PromptTemplate.fromTemplate(`
+      Extract information from the text.
+      {format_instructions}
+      Text: {text}
+    `);
+    return RunnableSequence.from([prompt, this.llm, parser]);
+  }
+
+  createMultiStepExtractionChain(): RunnableSequence {
+    // Step 1: Extract entities
+    // Step 2: Extract relationships
+    // Step 3: Combine results
+  }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">📝 Always Use Format Instructions</h3>
+            <pre><code>const prompt = PromptTemplate.fromTemplate(`
+  {format_instructions}
+  Text: {text}
+`);
+const formatted = await prompt.format({
+  format_instructions: parser.getFormatInstructions(),
+  text: userInput,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔄 Implement Error Recovery</h3>
+            <pre><code>class RobustParser extends BaseOutputParser {
+  async parse(text: string): Promise&lt;any&gt; {
+    try {
+      return await this.baseParser.parse(text);
+    } catch (error) {
+      console.log('Fixing...');
+      return await this.fixParser.parse(text);
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">✅ Validate Parsed Output</h3>
+            <pre><code>const validator = new SchemaValidator();
+const result = await parser.parse(text);
+const validated = await validator.validate(result, schema);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📦 Use Zod for Type Safety</h3>
+            <pre><code>const schema = z.object({
+  name: z.string(),
+  age: z.number().min(0).max(150),
+});
+type Person = z.infer&lt;typeof schema&gt;;
+// Person is now a TypeScript type!</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Invalid JSON</strong>
+                <p>Use <code>OutputFixingParser</code> to automatically fix malformed JSON.</p>
+            </div>
+            <div>
+                <strong>📌 Inconsistent Format</strong>
+                <p>Use more explicit instructions and include examples in the prompt.</p>
+            </div>
+            <div>
+                <strong>📌 Missing Fields</strong>
+                <p>Use Zod with default values: <code>z.string().default("Unknown")</code></p>
+            </div>
+            <div>
+                <strong>📌 Type Mismatch</strong>
+                <p>Use Zod's <code>z.infer</code> to infer TypeScript types from schemas.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🧠 Chain of Thought Parsing</strong>
+                <pre><code>class CoTParser extends BaseOutputParser {
+  async parse(text: string) {
+    const steps = text.split(/\d+\./).filter(s => s.trim());
+    const reasoning = steps.slice(0, -1).map(s => s.trim());
+    const answer = steps[steps.length - 1].trim();
+    return { reasoning, answer };
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📊 Multi-Format Parser</strong>
+                <pre><code>class MultiFormatParser extends BaseOutputParser {
+  async parse(text: string) {
+    try { return JSON.parse(text); } catch {}
+    try { return text.split('\n').map(row => row.split(',')); } catch {}
+    try { return Object.fromEntries(text.split('\n').map(line => line.split(':'))); } catch {}
+    return text;
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🌊 Streaming Parser</strong>
+                <pre><code>class StreamingParser extends BaseOutputParser {
+  private buffer = '';
+  async *stream(input: string): AsyncGenerator&lt;string&gt; {
+    for (const chunk of input) {
+      this.buffer += chunk;
+      const items = this.buffer.split('\n');
+      this.buffer = items.pop() || '';
+      for (const item of items) yield item;
+    }
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🔐 Type-Safe Extraction</strong>
+                <pre><code>type Person = z.infer&lt;typeof personSchema&gt;;
+const result = await extractionService.extract&lt;Person&gt;(
+  text,
+  { type: 'structured', schema: personSchema }
+);
+// result.data is strongly typed!</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Output parsers are essential for building robust, type‑safe LLM applications. They transform the unstructured output of language models into structured data that your application can reliably work with.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Use Structured Parsers</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Implement Error Recovery</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Always Validate</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Provide Format Instructions</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#a78bfa; margin-top:1.8rem;">
+            <strong style="color:#c4b5fd;">Next steps:</strong> Build type‑safe extraction pipelines · Implement validation workflows · Create custom parsers for your domain · Combine parsers with RAG systems · Deploy production‑ready extraction services.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧩 LangChain JS · Output Parsers Complete Guide</span>
+        <span>📊 structured · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

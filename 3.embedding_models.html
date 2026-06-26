@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Embedding Models Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 span {
+            background: #8b5cf6;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+
+        .card:hover {
+            box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h2 .emoji {
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+
+        @media (max-width: 820px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+
+        pre code {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .feature-list li::before {
+            content: "▹";
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+
+        .tip-box {
+            background: #f0f7ff;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #8b5cf6;
+            margin: 1.5rem 0;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+
+        .comparison-table tr:hover {
+            background: #fafbfc;
+        }
+
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧠 LangChain JS
+            <span>Embedding Models</span>
+        </h1>
+        <p>Complete guide · turn text into meaning‑rich vectors for semantic search, RAG, and AI‑powered retrieval.</p>
+        <div class="badge-row">
+            <span class="badge">🔢 vectorization · similarity</span>
+            <span class="badge">🌐 OpenAI · Cohere · Google</span>
+            <span class="badge">🖥️ Ollama · TensorFlow · Hugging Face</span>
+            <span class="badge">⚡ caching · batch · performance</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE EMBEDDINGS -->
+    <div class="card">
+        <h2><span class="emoji">🧩</span> What Are Embedding Models?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">Embedding models transform raw text into a <strong>fixed‑length vector of numbers</strong> that captures its semantic meaning — a mathematical "fingerprint" for text.</p>
+        <pre><code>// A vector looks like this (truncated)
+[
+  0.026, 0.029, -0.040, -0.015, -0.010, 0.030, -0.006,
+  0.009, 0.007, -0.030, 0.013, -0.042, 0.011, -0.043,
+  // ... potentially hundreds more numbers
+]</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">📐 768–3072 dimensions</span>
+            <span class="inline-icon">🎯 semantic proximity</span>
+            <span class="inline-icon">🔍 cosine similarity</span>
+            <span class="inline-icon">🧠 RAG foundation</span>
+        </div>
+    </div>
+
+    <!-- WHY & METRICS -->
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">💡 Why Embeddings?</h3>
+            <ul style="margin:0.5rem 0 0 1.2rem; line-height:1.8;">
+                <li><strong>Semantic Search</strong> — find by meaning, not just keywords</li>
+                <li><strong>RAG</strong> — fetch the most relevant context for LLMs</li>
+                <li><strong>Clustering</strong> — group similar documents</li>
+                <li><strong>Recommendation</strong> — find related content</li>
+                <li><strong>Classification</strong> — categorize text by meaning</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0;">📊 Similarity Metrics</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr><th>Metric</th><th>Best Used For</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Cosine Similarity</strong></td><td>General semantic search (0–1 scale)</td></tr>
+                    <tr><td><strong>Euclidean Distance</strong></td><td>When magnitude matters</td></tr>
+                    <tr><td><strong>Dot Product</strong></td><td>When direction &amp; magnitude matter</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- LANGCHAIN INTERFACE -->
+    <div class="card">
+        <h2><span class="emoji">🔌</span> LangChain's Embeddings Interface</h2>
+        <pre><code>interface Embeddings {
+  // Embed multiple documents for indexing
+  embedDocuments(documents: string[]): Promise&lt;number[][]&gt;;
+  
+  // Embed a single query for searching
+  embedQuery(text: string): Promise&lt;number[]&gt;;
+}</code></pre>
+        <div class="code-caption"><span>🔹 Swap between OpenAI, Cohere, Hugging Face, local models with the same code</span></div>
+    </div>
+
+    <!-- POPULAR INTEGRATIONS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📦</span> Popular Embedding Integrations</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🤖 OpenAI</h3>
+            <pre><code>import { OpenAIEmbeddings } from "@langchain/openai";
+
+const embeddings = new OpenAIEmbeddings({
+  model: "text-embedding-3-large",
+});
+const vector = await embeddings.embedQuery("Hello");</code></pre>
+            <div class="code-caption"><span>🔹 text-embedding-3-large (3072 dims) · 3-small (1536 dims)</span></div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🖥️ Ollama (Local)</h3>
+            <pre><code>import { OllamaEmbeddings } from "@langchain/ollama";
+
+const embeddings = new OllamaEmbeddings({
+  model: "mxbai-embed-large",
+  baseUrl: "http://localhost:11434",
+});
+const vector = await embeddings.embedQuery("Local &amp; private");</code></pre>
+            <div class="code-caption"><span>🔹 No API key · data never leaves your machine</span></div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🌐 TensorFlow.js (Fully Local)</h3>
+            <pre><code>import { TensorFlowEmbeddings } from "@langchain/community/embeddings/tensorflow";
+
+const embeddings = new TensorFlowEmbeddings();
+const vector = await embeddings.embedQuery("Runs in browser/Node");</code></pre>
+            <div class="code-caption"><span>🔹 Zero data transmission · works in browser</span></div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🤗 Hugging Face Transformers</h3>
+            <pre><code>import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
+
+const embeddings = new HuggingFaceTransformersEmbeddings({
+  model: "Xenova/all-MiniLM-L6-v2",
+});
+const vector = await embeddings.embedQuery("Lightweight, open");</code></pre>
+            <div class="code-caption"><span>🔹 384 dimensions · many models available</span></div>
+        </div>
+    </div>
+
+    <!-- CACHING -->
+    <div class="card">
+        <h2><span class="emoji">⚡</span> Embedding Cache (Performance)</h2>
+        <pre><code>import { CacheBackedEmbeddings } from "@langchain/classic/embeddings/cache_backed";
+import { InMemoryStore } from "@langchain/core/stores";
+
+const underlying = new OpenAIEmbeddings();
+const store = new InMemoryStore();
+
+const cachedEmbeddings = CacheBackedEmbeddings.fromBytesStore(
+  underlying,
+  store,
+  { namespace: "my-embeddings" }
+);
+
+// First call computes, second uses cache
+const v1 = await cachedEmbeddings.embedQuery("Hello");
+const v2 = await cachedEmbeddings.embedQuery("Hello"); // cached ⚡</code></pre>
+        <div class="code-caption">
+            <span>🔹 InMemoryStore · RedisStore · DatabaseStore · S3</span>
+            <span>🚀 Dramatically reduces latency &amp; cost</span>
+        </div>
+    </div>
+
+    <!-- PRACTICAL SYSTEM -->
+    <hr>
+    <h2><span class="emoji">🛠️</span> Complete Embedding System</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🏭 Embedding Factory</h3>
+        <pre><code>// src/embeddings/embeddingFactory.ts
+export class EmbeddingFactory {
+  static createEmbeddings(config: EmbeddingConfig): Embeddings {
+    switch (config.provider) {
+      case 'openai': return new OpenAIEmbeddings({ model: config.model });
+      case 'ollama': return new OllamaEmbeddings({ model: config.model });
+      case 'tensorflow': return new TensorFlowEmbeddings();
+      case 'cohere': return new CohereEmbeddings({ model: config.model });
+      case 'google': return new GoogleGenerativeAIEmbeddings({ model: config.model });
+      default: throw new Error(`Unsupported: ${config.provider}`);
+    }
+  }
+  static selectProvider(): EmbeddingConfig {
+    // Development: Ollama · Production: OpenAI · Fallback: TensorFlow
+  }
+}</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>📊 Vector Store Manager</h3>
+        <pre><code>// src/vectorStores/vectorStoreManager.ts
+export class VectorStoreManager {
+  async addDocuments(documents: Document[]): Promise&lt;void&gt; {
+    const processed = await this.textProcessor.processDocuments(documents);
+    await this.vectorStore.addDocuments(processed);
+  }
+  async search(query: string, k = 4): Promise&lt;Document[]&gt; {
+    return this.vectorStore.similaritySearch(query, k);
+  }
+  async searchWithMMR(query: string, k = 4, fetchK = 10): Promise&lt;Document[]&gt; {
+    const retriever = this.vectorStore.asRetriever({ searchType: 'mmr', k, fetchK });
+    return retriever.invoke(query);
+  }
+}</code></pre>
+        <div class="code-caption"><span>🔹 MemoryVectorStore · Supabase · Pinecone · PGVector</span></div>
+    </div>
+
+    <div class="card">
+        <h3>🔍 Semantic Search Service</h3>
+        <pre><code>// src/services/semanticSearchService.ts
+export class SemanticSearchService {
+  async indexDocuments(documents: Document[]): Promise&lt;void&gt; { /* ... */ }
+  
+  async search(query: string, options: { topK?: number; minScore?: number }): Promise&lt;SearchResult[]&gt; {
+    const results = await this.vectorStore.searchWithScore(query, options.topK || 5);
+    return results.map(([doc, score]) => ({
+      document: doc,
+      score,
+      relevance: score > 0.8 ? 'high' : score > 0.5 ? 'medium' : 'low',
+    }));
+  }
+  
+  async getCacheStats() { /* ... */ }
+}</code></pre>
+        <div class="code-caption"><span>🔹 Production‑ready with caching, filtering, and MMR</span></div>
+    </div>
+
+    <!-- PERFORMANCE COMPARISON -->
+    <div class="card">
+        <h2><span class="emoji">📊</span> Choosing the Right Model</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr><th>Provider</th><th>Best For</th><th>Pros</th><th>Cons</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>OpenAI</strong></td><td>Production</td><td>Best quality, reliable API</td><td>Cost, API dependency</td></tr>
+                <tr><td><strong>Ollama</strong></td><td>Dev, Privacy</td><td>Free, local, no API key</td><td>More memory</td></tr>
+                <tr><td><strong>TensorFlow.js</strong></td><td>Browser apps</td><td>Fully local, browser support</td><td>Slower, larger bundle</td></tr>
+                <tr><td><strong>Hugging Face</strong></td><td>Open source</td><td>Many models, local</td><td>Setup complexity</td></tr>
+                <tr><td><strong>Cohere</strong></td><td>Enterprise</td><td>Good multilingual</td><td>Cost</td></tr>
+                <tr><td><strong>Google</strong></td><td>Google ecosystem</td><td>Good quality</td><td>API dependency</td></tr>
+            </tbody>
+        </table>
+        <div class="tip-box">
+            <strong>💡 Decision guide:</strong> Start with Ollama (free, local) · Production with budget → OpenAI · Privacy‑sensitive → self‑hosted · Browser → TensorFlow.js
+        </div>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <div class="card">
+        <h2><span class="emoji">✨</span> Best Practices</h2>
+        <div style="display:grid; gap:1rem;">
+            <div>
+                <strong>📦 Batch Processing</strong>
+                <pre><code>for (let i = 0; i < texts.length; i += 100) {
+  const batch = texts.slice(i, i + 100);
+  const vectors = await embeddings.embedDocuments(batch);
+}</code></pre>
+            </div>
+            <div>
+                <strong>🔄 Rate Limit Handling</strong>
+                <pre><code>async function embedWithRetry(text: string, maxRetries = 3) {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try { return await embeddings.embedQuery(text); }
+    catch (e) { if (e.status === 429) await sleep(1000 * Math.pow(2, attempt)); }
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📈 Monitor Performance</strong>
+                <pre><code>class EmbeddingMonitor {
+  metrics = { totalCalls: 0, cachedHits: 0, avgTime: 0 };
+  async measure(fn) { /* track time &amp; hits */ }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">⚠️</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div>
+                <strong>📌 Dimension Mismatch</strong>
+                <p>Always use the <strong>same model</strong> for indexing and querying. Different models produce different vector dimensions.</p>
+            </div>
+            <div>
+                <strong>📌 Slow Performance</strong>
+                <p>Use <strong>smaller models</strong> (text-embedding-3-small vs large), <strong>cache</strong> embeddings, process in <strong>batches</strong>.</p>
+            </div>
+            <div>
+                <strong>📌 Memory Issues (Local)</strong>
+                <p>Use <strong>smaller models</strong> (all-MiniLM-L6-v2: 384 dims), process in <strong>smaller batches</strong>, use memory‑efficient stores.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Embedding models are the foundation of semantic search and RAG applications. They transform text into meaning‑rich vectors that enable AI to understand and find relevant information.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Choose wisely</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Cache everything</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Monitor performance</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Test different models</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#a78bfa; margin-top:1.8rem;">
+            <strong style="color:#c4b5fd;">Next steps:</strong> Experiment with providers · Build a complete RAG app · Implement hybrid search · Fine‑tune for your domain.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧠 LangChain JS · Embedding Models Complete Guide</span>
+        <span>🔢 semantic · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · RAG Complete Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #8b5cf6;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #f5f3ff;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #8b5cf6;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        .architecture-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: #f1f4f9;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+        .flow-step {
+            background: #0b1b33;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .flow-arrow {
+            color: #8b5cf6;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+            .flow-step { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+            .flow-arrow { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🧠 LangChain JS
+            <span>RAG</span>
+        </h1>
+        <p>Complete guide · Retrieval-Augmented Generation — the pinnacle of LangChain, combining document ingestion, retrieval, and generation for intelligent, grounded AI applications.</p>
+        <div class="badge-row">
+            <span class="badge">📚 Ingestion · Load · Split · Embed</span>
+            <span class="badge">🔍 Retrieval · Hybrid · Semantic · Keyword</span>
+            <span class="badge">⚡ Generation · Streaming · Context</span>
+            <span class="badge">📊 Evaluation · Monitoring · Optimization</span>
+        </div>
+    </div>
+
+    <!-- WHAT IS RAG -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What is RAG?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;"><strong>Retrieval-Augmented Generation (RAG)</strong> combines the power of <strong>retrieval</strong> (finding relevant information) with <strong>generation</strong> (producing coherent responses). Instead of relying solely on an LLM's parametric knowledge, RAG systems first retrieve relevant information from an external knowledge source and use that context to generate better-informed answers.</p>
+        <div class="architecture-flow">
+            <span class="flow-step">User Question</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Retrieve Docs</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Augment Prompt</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">LLM Generates</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Answer</span>
+        </div>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">📡 up‑to‑date</span>
+            <span class="inline-icon">🎯 domain‑specific</span>
+            <span class="inline-icon">🚫 reduced hallucinations</span>
+            <span class="inline-icon">📖 explainable</span>
+            <span class="inline-icon">💰 cost‑effective</span>
+        </div>
+    </div>
+
+    <!-- RAG ARCHITECTURE -->
+    <div class="card">
+        <h2><span class="emoji">🏗️</span> Complete RAG Architecture</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>📥 Ingestion Pipeline</strong>
+                <pre><code>// 1. Load documents
+const docs = await loader.load();
+
+// 2. Split into chunks
+const chunks = await splitter.splitDocuments(docs);
+
+// 3. Create embeddings
+const embeddings = new OpenAIEmbeddings();
+
+// 4. Store in vector DB
+const vectorStore = await MemoryVectorStore.fromDocuments(
+  chunks, embeddings
+);</code></pre>
+            </div>
+            <div>
+                <strong>🔍 Retrieval Pipeline</strong>
+                <pre><code>// 5. Create retriever
+const retriever = vectorStore.asRetriever({ k: 4 });
+
+// 6. Retrieve relevant docs
+const docs = await retriever.invoke(query);</code></pre>
+            </div>
+            <div>
+                <strong>⚡ Generation Pipeline</strong>
+                <pre><code>// 7. Create prompt with context
+const prompt = PromptTemplate.fromTemplate(`
+  Context: {context}
+  Question: {question}
+  Answer:
+`);
+
+// 8. Create chain
+const chain = prompt | model | parser;
+
+// 9. Generate answer
+const answer = await chain.invoke({
+  context,
+  question,
+});</code></pre>
+            </div>
+            <div>
+                <strong>📊 Evaluation</strong>
+                <pre><code>// Relevance, accuracy, faithfulness
+const metrics = await evaluator.evaluate(
+  ragChain,
+  testCases
+);
+
+// Average: relevance: 0.92,
+// accuracy: 0.87, faithfulness: 0.95</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE COMPONENTS -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Core RAG Components</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">📄 Document Processor</h3>
+            <pre><code>// src/ingestion/documentProcessor.ts
+export class DocumentProcessor {
+  async loadFromFile(filePath: string): Promise&lt;Document[]&gt;
+  async loadFromDirectory(dirPath: string): Promise&lt;Document[]&gt;
+  async processDocuments(docs: Document[]): Promise&lt;Document[]&gt;
+  // chunking, filtering, metadata enrichment
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🗄️ Vector Store Manager</h3>
+            <pre><code>// src/ingestion/vectorStoreManager.ts
+export class VectorStoreManager {
+  async initialize(): Promise&lt;void&gt;
+  async addDocuments(docs: Document[]): Promise&lt;void&gt;
+  async similaritySearch(query: string, k: number): Promise&lt;Document[]&gt;
+  // Supports: Memory, Pinecone, Supabase, Chroma
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔍 Hybrid Retriever</h3>
+            <pre><code>// src/retrieval/hybridRetriever.ts
+export class HybridRetriever extends BaseRetriever {
+  // Combines semantic + keyword search
+  // + compression (LLMChainExtractor)
+  // + MMR for diversity
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">⚡ RAG Chain</h3>
+            <pre><code>// src/generation/ragChain.ts
+export class RAGChainBuilder {
+  static createBasicRAG(retriever, llm): Runnable
+  static createAdvancedRAG(retriever, llm): Runnable
+  static createStreamingRAG(retriever, llm): Runnable
+  // All built with LCEL (Runnables)
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- COMPLETE IMPLEMENTATION -->
+    <hr>
+    <h2><span class="emoji">🔧</span> Complete RAG Implementation</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">📦 RAG Service</h3>
+        <pre><code>// src/services/ragService.ts
+export class RAGService {
+  async ingestDocuments(docs: Document[] | string): Promise&lt;{ chunks: Document[]; stats: any }&gt;
+  async ask(question: string, options: { k?: number; chat_history?: string; return_sources?: boolean }): Promise&lt;{ answer: string; sources?: Document[]; metadata: any }&gt;
+  async *askStreaming(question: string, options?: any): AsyncGenerator&lt;string&gt;
+  async getStatistics(): Promise&lt;any&gt;
+  async clear(): Promise&lt;void&gt;
+}</code></pre>
+        <div class="code-caption"><span>🔹 Full RAG service with hybrid retrieval, streaming, and evaluation</span></div>
+    </div>
+
+    <div class="card">
+        <h3>📊 RAG Evaluator</h3>
+        <pre><code>// src/evaluation/ragEvaluator.ts
+export class RAGEvaluator {
+  async evaluate(ragChain: Runnable, testCases: TestCase[]): Promise&lt;{
+    metrics: EvaluationMetrics[];
+    average: EvaluationMetrics;
+  }&gt;;
+  async generateTestCases(documents: Document[], count: number): Promise&lt;TestCase[]&gt;;
+}</code></pre>
+        <div class="code-caption"><span>🔹 Metrics: relevance, accuracy, faithfulness, token_usage, latency</span></div>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">📄 Smart Chunking</h3>
+            <pre><code>// ✅ Intelligent chunking
+const chunks = await splitter.splitDocuments(docs, {
+  chunkSize: 1000,
+  chunkOverlap: 200,
+  separators: ['\n\n', '\n', '. ', ' '],
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔍 Hybrid Retrieval</h3>
+            <pre><code>const retriever = new HybridRetriever(vectorStore, docs, {
+  semanticWeight: 0.6,
+  keywordWeight: 0.4,
+  k: 5,
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📝 Clear Prompt</h3>
+            <pre><code>const prompt = PromptTemplate.fromTemplate(`
+  ONLY use the provided context.
+  If you don't know, say so.
+  Context: {context}
+  Question: {question}
+  Answer with citations:
+`);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📊 Evaluate &amp; Monitor</h3>
+            <pre><code>class RAGMonitor {
+  async logMetrics(context: any) {
+    console.log({
+      latency: context.latency,
+      tokens: context.tokens,
+      docsRetrieved: context.retrievedCount,
+    });
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Irrelevant Retrieval</strong>
+                <p>Use hybrid search, increase chunk size, add re‑ranking.</p>
+                <pre><code>const retriever = new HybridRetriever(vectorStore, docs, {
+  semanticWeight: 0.6,
+  keywordWeight: 0.4,
+});</code></pre>
+            </div>
+            <div>
+                <strong>📌 Hallucinations</strong>
+                <p>Add explicit instructions, lower temperature, implement faithfulness checking.</p>
+                <pre><code>const prompt = PromptTemplate.fromTemplate(`
+  ONLY use the provided context.
+  If the context doesn't contain the information, say so.
+`);</code></pre>
+            </div>
+            <div>
+                <strong>📌 Performance Issues</strong>
+                <p>Use smaller embeddings, implement caching, use streaming.</p>
+                <pre><code>const cachedEmbeddings = CacheBackedEmbeddings.fromBytesStore(
+  embeddings, memoryStore, { namespace: 'rag' }
+);</code></pre>
+            </div>
+            <div>
+                <strong>📌 Context Window Overflow</strong>
+                <p>Reduce k, implement compression, use summarization.</p>
+                <pre><code>const retriever = new ContextualCompressionRetriever({
+  baseRetriever: vectorStore.asRetriever({ k: 10 }),
+  compressor: new LLMChainExtractor({ llm }),
+});</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced RAG Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>🔁 Multi-Query RAG</strong>
+                <pre><code>class MultiQueryRAG {
+  async process(question: string) {
+    const queries = await this.generateQueries(question);
+    const allDocs = await Promise.all(
+      queries.map(q => this.retriever.invoke(q))
+    );
+    const uniqueDocs = this.deduplicate(allDocs.flat());
+    return this.generate(uniqueDocs, question);
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🧠 Self-RAG</strong>
+                <pre><code>class SelfRAG {
+  async process(question: string) {
+    let answer = await this.generate(docs, question);
+    let reflection = await this.reflect(answer);
+    while (reflection.needsImprovement) {
+      answer = await this.improve(answer, reflection);
+      reflection = await this.reflect(answer);
+    }
+    return answer;
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📊 Adaptive RAG</strong>
+                <pre><code>class AdaptiveRAG {
+  async process(question: string) {
+    const direct = await this.llm.generate(question);
+    const confidence = await this.getConfidence(direct);
+    if (confidence > 0.8) return direct;
+    const docs = await this.retriever.invoke(question);
+    return this.generateWithContext(docs, question);
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📚 RAG with Memory</strong>
+                <pre><code>class RAGWithMemory {
+  async process(question: string) {
+    const memory = await this.memory.loadMemoryVariables();
+    const docs = await this.retriever.invoke(question);
+    const context = this.combineContext(memory, docs);
+    return this.generate(question, context);
+  }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">RAG is the most powerful pattern in LangChain, combining all the components you've learned to create intelligent, knowledgeable AI applications.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Ingestion</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Retrieval</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Generation</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Evaluation</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Optimization</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#a78bfa; margin-top:1.8rem;">
+            <strong style="color:#c4b5fd;">Next steps:</strong> Build a production RAG system · Implement caching and performance optimizations · Add user feedback loops · Explore advanced RAG patterns · Deploy and monitor in production.
+            <br><br>
+            🎉 <strong>Congratulations!</strong> You've completed the complete LangChain journey. You now have all the tools to build sophisticated AI applications. Great RAG systems are built on great fundamentals, and you've learned them all!
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🧠 LangChain JS · RAG Complete Guide</span>
+        <span>🏆 pinnacle · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain JS · Prompt Templates Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f6f9fc;
+            color: #0b1b33;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+            color: white;
+            padding: 2.8rem 3rem;
+            border-radius: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.35);
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #ec4899;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            opacity: 0.85;
+            max-width: 700px;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+        }
+        .badge {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(2px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,20,40,0.04);
+            border: 1px solid #e9edf4;
+            margin-bottom: 2rem;
+            transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 16px 32px -10px rgba(0,20,40,0.08); }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h2 .emoji { font-size: 1.8rem; }
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem 0;
+            color: #0b1b33;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 820px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        pre {
+            background: #0e1a2b;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 1rem 0;
+            border: 1px solid #1f334a;
+        }
+        pre code { white-space: pre-wrap; word-break: break-word; }
+        .code-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.4rem;
+            font-size: 0.85rem;
+            color: #4b5b74;
+        }
+        .inline-icon {
+            background: #eef2f9;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f3a6b;
+            display: inline-block;
+            margin: 0.2rem 0.2rem 0 0;
+        }
+        hr {
+            margin: 2.5rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .feature-list li::before {
+            content: "▹";
+            color: #ec4899;
+            font-weight: 700;
+        }
+        .tip-box {
+            background: #fdf2f8;
+            border-radius: 1rem;
+            padding: 1.2rem 1.8rem;
+            border-left: 4px solid #ec4899;
+            margin: 1.5rem 0;
+        }
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dce2ec;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #3f5575;
+            font-size: 0.95rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .comparison-table th {
+            background: #f1f4f9;
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #0b1b33;
+        }
+        .comparison-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e9edf4;
+        }
+        .comparison-table tr:hover { background: #fafbfc; }
+        @media (max-width: 600px) {
+            .hero { padding: 2rem 1.5rem; }
+            .card { padding: 1.5rem; }
+            pre { font-size: 0.8rem; padding: 1rem; }
+            .comparison-table { font-size: 0.8rem; }
+            .comparison-table th, .comparison-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>
+            🎭 LangChain JS
+            <span>Prompt Templates</span>
+        </h1>
+        <p>Complete guide · the art of communicating effectively with LLMs — structured, reusable, and optimized prompts for every use case.</p>
+        <div class="badge-row">
+            <span class="badge">📝 PromptTemplate · ChatPromptTemplate</span>
+            <span class="badge">🎯 FewShot · Pipeline · Example Selectors</span>
+            <span class="badge">📦 Registry · Versioning · Optimization</span>
+            <span class="badge">🔗 Chain integration · A/B testing</span>
+        </div>
+    </div>
+
+    <!-- WHAT ARE PROMPT TEMPLATES -->
+    <div class="card">
+        <h2><span class="emoji">🤔</span> What Are Prompt Templates?</h2>
+        <p style="font-size:1.05rem; margin-bottom:0.8rem;">Prompt templates are <strong>pre-defined structures</strong> that help you format inputs to LLMs consistently and effectively. Instead of hardcoding strings, you create reusable templates with variables that get filled in at runtime.</p>
+        <pre><code>import { PromptTemplate } from "@langchain/core/prompts";
+
+const prompt = PromptTemplate.fromTemplate(`
+You are a helpful assistant.
+Context: {context}
+Question: {question}
+`);
+
+const formatted = await prompt.format({
+  context: "The sky is blue",
+  question: "What color is the sky?",
+});</code></pre>
+        <div style="margin-top:0.8rem;">
+            <span class="inline-icon">♻️ reusability</span>
+            <span class="inline-icon">✅ consistency</span>
+            <span class="inline-icon">🔧 maintainability</span>
+            <span class="inline-icon">🧩 composability</span>
+            <span class="inline-icon">🛡️ type safety</span>
+        </div>
+    </div>
+
+    <!-- TYPES -->
+    <h2 style="margin-top:1.5rem;"><span class="emoji">📋</span> Types of Prompt Templates</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 PromptTemplate</h3>
+            <p>The simplest and most common template.</p>
+            <pre><code>const template = new PromptTemplate({
+  template: "What is a good name for a company that makes {product}?",
+  inputVariables: ["product"],
+});
+const result = await template.format({ product: "AI calculators" });</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 ChatPromptTemplate</h3>
+            <p>Specialized for chat models with message roles.</p>
+            <pre><code>const template = ChatPromptTemplate.fromMessages([
+  ["system", "You are a helpful assistant named {name}."],
+  ["human", "Hello, who are you?"],
+]);
+const messages = await template.formatMessages({ name: "Sarah" });</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 FewShotPromptTemplate</h3>
+            <p>Provide examples to guide model behavior.</p>
+            <pre><code>const template = new FewShotPromptTemplate({
+  examples: [{ input: "happy", output: "sad" }],
+  examplePrompt: PromptTemplate.fromTemplate("Input: {input}\nOutput: {output}"),
+  prefix: "Give the antonym:",
+  suffix: "Input: {input}\nOutput:",
+  inputVariables: ["input"],
+});</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🔹 PipelinePromptTemplate</h3>
+            <p>Chain multiple prompts together.</p>
+            <pre><code>const pipelinePrompt = new PipelinePromptTemplate({
+  pipelinePrompts: [
+    { name: "introduction", prompt: introPrompt },
+    { name: "body", prompt: bodyPrompt },
+    { name: "conclusion", prompt: conclusionPrompt },
+  ],
+  finalPrompt: fullPrompt,
+});</code></pre>
+        </div>
+    </div>
+
+    <!-- ADVANCED SELECTORS -->
+    <div class="card">
+        <h2><span class="emoji">🔧</span> Advanced Example Selectors</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>📏 Length-Based Selector</strong>
+                <pre><code>const selector = new LengthBasedExampleSelector({
+  examples,
+  maxLength: 10,
+});</code></pre>
+            </div>
+            <div>
+                <strong>🧠 Semantic Similarity Selector</strong>
+                <pre><code>const selector = new SemanticSimilarityExampleSelector({
+  vectorStore: await MemoryVectorStore.fromExamples(
+    examples,
+    new OpenAIEmbeddings()
+  ),
+  k: 3,
+});</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICAL SYSTEM -->
+    <hr>
+    <h2><span class="emoji">🏗️</span> Complete Prompt Management System</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0;">📚 Prompt Registry (Centralized Management)</h3>
+        <pre><code>// src/prompts/promptRegistry.ts
+export class PromptRegistry {
+  private prompts: Map&lt;string, PromptDefinition&gt; = new Map();
+  private cache: Map&lt;string, PromptTemplate | ChatPromptTemplate&gt; = new Map();
+
+  register(definition: PromptDefinition): void { /* ... */ }
+  get(id: string): PromptDefinition | undefined { /* ... */ }
+  async getTemplate(id: string, version?: string): Promise&lt;PromptTemplate | ChatPromptTemplate&gt; { /* ... */ }
+  createVersion(id: string, newVersion: string, updates: Partial&lt;PromptDefinition&gt;): void { /* ... */ }
+  getABTestVariants(id: string): PromptDefinition[] { /* ... */ }
+}</code></pre>
+        <div class="code-caption"><span>🔹 Versioning · A/B testing · caching · JSON import/export</span></div>
+    </div>
+
+    <div class="card">
+        <h3>📋 Prompt Templates Library</h3>
+        <pre><code>// src/prompts/promptTemplates.ts
+export class PromptTemplates {
+  static qaTemplate(): ChatPromptTemplate { /* ... */ }
+  static summarizationTemplate(): PromptTemplate { /* ... */ }
+  static codeGenerationTemplate(): PromptTemplate { /* ... */ }
+  static sentimentAnalysisTemplate(): ChatPromptTemplate { /* ... */ }
+  static chainOfThoughtTemplate(): ChatPromptTemplate { /* ... */ }
+  static rolePlayingTemplate(): ChatPromptTemplate { /* ... */ }
+  static compareAndContrastTemplate(): PromptTemplate { /* ... */ }
+}</code></pre>
+        <div class="code-caption"><span>🔹 QA · summarization · code · sentiment · CoT · role‑play · compare</span></div>
+    </div>
+
+    <div class="card">
+        <h3>⚡ Prompt Optimization Service</h3>
+        <pre><code>// src/services/promptOptimization.ts
+export class PromptOptimizer {
+  async optimize(template: PromptTemplate, options: OptimizationOptions): Promise&lt;PromptTemplate&gt; {
+    // Use LLM to improve prompt clarity and effectiveness
+  }
+  async evaluatePrompt(template: PromptTemplate, testCases: any[], groundTruths: string[]): Promise&lt;{
+    accuracy: number;
+    consistency: number;
+    suggestions: string[];
+  }&gt; { /* ... */ }
+  generateVariations(baseTemplate: PromptTemplate, count: number): PromptTemplate[] { /* ... */ }
+}</code></pre>
+        <div class="code-caption"><span>🔹 Optimization · evaluation · variation generation for A/B testing</span></div>
+    </div>
+
+    <div class="card">
+        <h3>📦 Prompt Versioning System</h3>
+        <pre><code>// src/prompts/promptVersioning.ts
+export class PromptVersioningSystem {
+  addVersion(id: string, template: PromptTemplate, metrics: VersionMetrics, createdBy: string): void { /* ... */ }
+  getLatestVersion(id: string): VersionRecord | undefined { /* ... */ }
+  rollback(id: string, targetVersion: string): PromptTemplate { /* ... */ }
+  compareVersions(id: string, v1: string, v2: string): { differences: string[]; metricsDiff: Record&lt;string, number&gt; } { /* ... */ }
+}</code></pre>
+        <div class="code-caption"><span>🔹 Version tracking · rollback · diff · metrics comparison</span></div>
+    </div>
+
+    <div class="card">
+        <h3>🔗 Chain Builder with Templates</h3>
+        <pre><code>// src/chains/chainBuilder.ts
+export class ChainBuilder {
+  async buildChain(promptId: string, options?: { outputKey?: string; verbose?: boolean }): Promise&lt;LLMChain&gt; {
+    const template = await this.registry.getTemplate(promptId);
+    return new LLMChain({ llm: this.llm, prompt: template, ... });
+  }
+  buildCustomChain(template: PromptTemplate, options?: any): LLMChain { /* ... */ }
+  buildMemoryChain(promptId: string, memory: any): LLMChain { /* ... */ }
+}</code></pre>
+    </div>
+
+    <!-- BEST PRACTICES -->
+    <hr>
+    <h2><span class="emoji">🎯</span> Best Practices</h2>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top:0;">📛 Clear Variable Names</h3>
+            <pre><code>// ❌ Bad
+PromptTemplate.fromTemplate("Give me {a} about {b}");
+
+// ✅ Good
+PromptTemplate.fromTemplate("Give me {information_type} about {topic}");</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📝 Include Examples</h3>
+            <pre><code>const template = PromptTemplate.fromTemplate(`
+  Extract key information from text.
+  
+  Example Input: "John Smith, 35, software engineer at Google"
+  Example Output: { name: "John Smith", age: 35, job: "software engineer" }
+  
+  Input: {text}
+  Output:`);</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📦 Version Prompts</h3>
+            <pre><code>class PromptVersionManager {
+  versions = [
+    { version: "1.0.0", template: "...", metrics: { accuracy: 0.85 } },
+    { version: "1.1.0", template: "...", metrics: { accuracy: 0.92 } },
+  ];
+}</code></pre>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">🧪 Test Variations</h3>
+            <pre><code>const variations = [
+  "You are an expert in {domain}.",
+  "As a {domain} specialist, you are...",
+  "With your deep knowledge of {domain}, ...",
+];
+
+for (const variant of variations) {
+  const template = PromptTemplate.fromTemplate(variant);
+  // Test each variation
+}</code></pre>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card">
+        <h2><span class="emoji">🐛</span> Common Issues &amp; Solutions</h2>
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+            <div>
+                <strong>📌 Missing Variables</strong>
+                <p>Always provide all required variables — use <code>PromptTemplate.getInputVariables()</code> to check.</p>
+            </div>
+            <div>
+                <strong>📌 Variable Name Conflicts</strong>
+                <p>Use unique names across nested templates: <code>{inner_text}</code> vs <code>{outer_text}</code>.</p>
+            </div>
+            <div>
+                <strong>📌 Template Injection</strong>
+                <p>Sanitize user input: <code>userInput.replace(/{/g, '{{').replace(/}/g, '}}')</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED PATTERNS -->
+    <div class="card">
+        <h2><span class="emoji">🚀</span> Advanced Patterns</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+            <div>
+                <strong>⚡ Dynamic Prompt Generation</strong>
+                <pre><code>class DynamicPromptGenerator {
+  generatePrompt(context: Record&lt;string, any&gt;): PromptTemplate {
+    const parts = [];
+    if (context.role) parts.push(`You are a ${context.role}.`);
+    if (context.knowledge) parts.push(`You have knowledge about ${context.knowledge}.`);
+    parts.push("\n{input}");
+    return PromptTemplate.fromTemplate(parts.join("\n"));
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🧩 Prompt Composition</strong>
+                <pre><code>class PromptComposer {
+  compose(parts: PromptTemplate[]): PromptTemplate {
+    const template = parts.map(p => p.template).join("\n\n");
+    const inputVariables = parts.flatMap(p => p.inputVariables);
+    return new PromptTemplate({
+      template,
+      inputVariables: [...new Set(inputVariables)],
+    });
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>🎯 Conditional Prompts</strong>
+                <pre><code>class ConditionalPromptBuilder {
+  buildBasedOnInput(input: Record&lt;string, any&gt;): PromptTemplate {
+    if (input.type === 'question') {
+      return PromptTemplate.fromTemplate("Answer: {question}");
+    } else if (input.type === 'summarize') {
+      return PromptTemplate.fromTemplate("Summarize: {text}");
+    }
+    return PromptTemplate.fromTemplate("{input}");
+  }
+}</code></pre>
+            </div>
+            <div>
+                <strong>📊 A/B Testing</strong>
+                <pre><code>// Registry support
+registry.getABTestVariants("my-prompt").forEach(async variant => {
+  const template = await registry.getTemplate(variant.id);
+  const result = await chain.invoke({ input: testInput });
+  // Track metrics
+});</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <div class="card" style="background:#0b1b33; color:#e8edf5; border:none;">
+        <h2 style="color:white;">🎯 Conclusion</h2>
+        <p style="font-size:1.1rem; opacity:0.9;">Prompt Templates are the foundation of effective LLM communication. They bring structure, consistency, and reusability to your prompt engineering efforts.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:1.5rem;">
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Start simple</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Use chat templates</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Leverage few‑shot</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Version control</span>
+            <span style="background:#1f334a; padding:0.3rem 1.2rem; border-radius:40px;">✅ Test variations</span>
+        </div>
+        <div class="tip-box" style="background:#1f334a; border-left-color:#f472b6; margin-top:1.8rem;">
+            <strong style="color:#f9a8d4;">Next steps:</strong> Build your own prompt library · Implement A/B testing · Create dynamic prompt generation · Optimize for specific tasks · Build a prompt management dashboard.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <span>🎭 LangChain JS · Prompt Templates Complete Guide</span>
+        <span>📝 structured · production ready</span>
+    </div>
+
+</div>
+</body>
+</html>
