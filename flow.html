@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn LangChain · 15 Mini-Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, system-ui, sans-serif;
+      background: #f6f9fc;
+      color: #0b1b33;
+      line-height: 1.6;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, #0b1b33 0%, #1a2f4f 100%);
+      color: white;
+      padding: 2.8rem 3rem;
+      border-radius: 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 20, 40, 0.35);
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero h1 span {
+      background: #3b82f6;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 0.2rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      opacity: 0.85;
+      max-width: 700px;
+      margin-top: 0.6rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 20, 40, 0.04);
+      border: 1px solid #e9edf4;
+      margin-bottom: 2rem;
+      transition: box-shadow 0.15s;
+    }
+
+    .card:hover {
+      box-shadow: 0 16px 32px -10px rgba(0, 20, 40, 0.08);
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    h2 .emoji {
+      font-size: 1.8rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      margin-bottom: 0.4rem;
+      color: #0b1b33;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+
+    .phase-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .phase-table th {
+      background: #f1f4f9;
+      padding: 0.8rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #0b1b33;
+    }
+
+    .phase-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid #e9edf4;
+    }
+
+    .phase-table tr:hover {
+      background: #fafbfc;
+    }
+
+    .phase-table .phase {
+      font-weight: 600;
+      color: #1f3a6b;
+    }
+
+    .phase-table .badge {
+      display: inline-block;
+      background: #3b82f6;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.1rem 0.6rem;
+      border-radius: 30px;
+      letter-spacing: 0.3px;
+    }
+
+    .example-box {
+      background: #f1f4f9;
+      border-radius: 1rem;
+      padding: 1.2rem 1.5rem;
+      margin: 1rem 0;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .example-box .label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #3f5575;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .example-box .input {
+      color: #0b1b33;
+      font-weight: 500;
+      margin: 0.2rem 0;
+    }
+
+    .example-box .output {
+      color: #1f3a6b;
+      background: white;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin-top: 0.3rem;
+      border: 1px solid #dce2ec;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .folder-item {
+      background: #f1f4f9;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #0b1b33;
+    }
+
+    .highlight {
+      background: #ecf7ff;
+      border-left: 4px solid #3b82f6;
+      padding: 1rem 1.5rem;
+      border-radius: 0.8rem;
+      margin-top: 1.2rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      .phase-table {
+        font-size: 0.85rem;
+      }
+      .phase-table th,
+      .phase-table td {
+        padding: 0.5rem 0.6rem;
+      }
+    }
+
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #dce2ec;
+      text-align: center;
+      color: #3f5575;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>🧠 Learn LangChain<br /><span>15 Mini-Projects</span></h1>
+    <p>Don't build the complete app first. Build <strong>15 small standalone projects</strong> — each demonstrating one concept with visible input &amp; output. Then combine everything into a production AI application.</p>
+  </div>
+
+  <!-- The Plan -->
+  <div class="card">
+    <h2><span class="emoji">📋</span> The 15-Project Roadmap</h2>
+    <table class="phase-table">
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Mini Project</th>
+          <th>What You See</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="phase">1. Ollama</td><td>Run a local model</td><td>Ask "Hello" → AI replies</td></tr>
+        <tr><td class="phase">2. Chat Models</td><td>Simple chatbot</td><td>User question → AI answer</td></tr>
+        <tr><td class="phase">3. Prompt Templates</td><td>Translator app</td><td>Input English → Output Telugu</td></tr>
+        <tr><td class="phase">4. Output Parsers</td><td>JSON generator</td><td>AI returns structured JSON</td></tr>
+        <tr><td class="phase">5. Document Loaders</td><td>Read a PDF</td><td>Console prints PDF text</td></tr>
+        <tr><td class="phase">6. Text Splitters</td><td>Split a large document</td><td>Console shows chunks</td></tr>
+        <tr><td class="phase">7. Embeddings</td><td>Generate vectors</td><td>Console shows embedding dimensions</td></tr>
+        <tr><td class="phase">8. ChromaDB</td><td>Store vectors</td><td>Save and retrieve documents</td></tr>
+        <tr><td class="phase">9. Retriever</td><td>Semantic search</td><td>Ask a question → Relevant chunks returned</td></tr>
+        <tr><td class="phase">10. RAG Chain</td><td>Document Q&amp;A</td><td>AI answers only from uploaded PDF</td></tr>
+        <tr><td class="phase">11. Memory</td><td>Chat history</td><td>AI remembers previous messages</td></tr>
+        <tr><td class="phase">12. AI Agent</td><td>Tool calling</td><td>AI decides whether to use calculator, search, or RAG</td></tr>
+        <tr><td class="phase">13. React Frontend</td><td>Chat interface</td><td>Browser-based chatbot</td></tr>
+        <tr><td class="phase">14. Express Backend</td><td>REST API</td><td>React communicates with AI through Express</td></tr>
+        <tr><td class="phase">15. Deployment</td><td>Production app</td><td>Live AI application on the internet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Example outputs (phases 5–12) -->
+  <div class="card">
+    <h2><span class="emoji">🔍</span> See Exactly What You'll Build</h2>
+    <p style="margin-bottom:0.8rem;">Each phase has a clear, visible output so you always know what you're learning.</p>
+
+    <div class="grid-2">
+      <!-- Phase 5 -->
+      <div class="example-box">
+        <div class="label">Phase 5 – Document Loader</div>
+        <div class="input">📄 Input: <code>sample.pdf</code></div>
+        <div class="output"><strong>Page 1:</strong> LangChain is an open-source framework...<br /><strong>Page 2:</strong> Embeddings convert text into vectors...</div>
+      </div>
+      <!-- Phase 6 -->
+      <div class="example-box">
+        <div class="label">Phase 6 – Text Splitter</div>
+        <div class="input">📄 Input: <code>1000-word document</code></div>
+        <div class="output">Chunk 1<br />Chunk 2<br />Chunk 3<br />Chunk 4</div>
+      </div>
+      <!-- Phase 7 -->
+      <div class="example-box">
+        <div class="label">Phase 7 – Embeddings</div>
+        <div class="input">🔤 Input: <code>Hello World</code></div>
+        <div class="output">Embedding Length: 1536<br />[0.234, -0.891, 0.112, …]</div>
+      </div>
+      <!-- Phase 8 -->
+      <div class="example-box">
+        <div class="label">Phase 8 – ChromaDB</div>
+        <div class="input">💾 Input: <code>Store 5 documents</code></div>
+        <div class="output">✔ Collection created<br />✔ 5 vectors stored</div>
+      </div>
+      <!-- Phase 9 -->
+      <div class="example-box">
+        <div class="label">Phase 9 – Retriever</div>
+        <div class="input">❓ Input: <code>What is LangChain?</code></div>
+        <div class="output"><strong>Top 3 matching chunks</strong><br />Chunk 2 · Similarity: 0.92<br />Chunk 5 · Similarity: 0.89<br />Chunk 1 · Similarity: 0.85</div>
+      </div>
+      <!-- Phase 10 -->
+      <div class="example-box">
+        <div class="label">Phase 10 – RAG</div>
+        <div class="input">📄 Input: <code>Ask about your uploaded PDF</code></div>
+        <div class="output">Answer generated using retrieved chunks.<br />(You also see the chunks used.)</div>
+      </div>
+      <!-- Phase 12 -->
+      <div class="example-box">
+        <div class="label">Phase 12 – AI Agent</div>
+        <div class="input">🧮 Input: <code>What's 125 × 48?</code></div>
+        <div class="output"><strong>Tool Selected:</strong> Calculator<br /><strong>Result:</strong> 6000</div>
+        <div style="margin-top:0.5rem;" class="input">📄 Input: <code>Summarize my uploaded PDF.</code></div>
+        <div class="output"><strong>Tool Selected:</strong> Document Search<br /><strong>Result:</strong> Summary…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder structure -->
+  <div class="card">
+    <h2><span class="emoji">📁</span> Project Folder Structure</h2>
+    <p>We'll create a folder like this — each folder is a standalone mini-project:</p>
+    <div class="folder-grid">
+      <span class="folder-item">phase01-ollama</span>
+      <span class="folder-item">phase02-chat-models</span>
+      <span class="folder-item">phase03-prompt-templates</span>
+      <span class="folder-item">phase04-output-parsers</span>
+      <span class="folder-item">phase05-document-loaders</span>
+      <span class="folder-item">phase06-text-splitters</span>
+      <span class="folder-item">phase07-embeddings</span>
+      <span class="folder-item">phase08-chromadb</span>
+      <span class="folder-item">phase09-retriever</span>
+      <span class="folder-item">phase10-rag</span>
+      <span class="folder-item">phase11-memory</span>
+      <span class="folder-item">phase12-agent</span>
+      <span class="folder-item">phase13-react</span>
+      <span class="folder-item">phase14-express</span>
+      <span class="folder-item">phase15-production</span>
+    </div>
+    <div class="highlight" style="margin-top:1.2rem;">
+      <strong>Each folder includes:</strong> Clear objective · Theory · Complete source code · Practical example · Visible console/browser output · Exercises to reinforce the concept.
+    </div>
+  </div>
+
+  <!-- How it all comes together -->
+  <div class="card" style="border-left:4px solid #3b82f6;">
+    <h2><span class="emoji">🚀</span> By the End of Phase 15</h2>
+    <p>We'll combine everything into a <strong>single AI-powered MERN application</strong> — a production-ready system that uses every concept you've learned:</p>
+    <ul style="margin:0.8rem 0 0 1.5rem; line-height:1.8;">
+      <li>Ollama / OpenAI integration</li>
+      <li>Prompt templates &amp; output parsers</li>
+      <li>Document loading, splitting &amp; embeddings</li>
+      <li>Vector storage (ChromaDB) &amp; semantic retrieval</li>
+      <li>RAG for document Q&amp;A</li>
+      <li>Memory for chat history</li>
+      <li>AI agents with tool calling</li>
+      <li>React frontend + Express backend</li>
+      <li>Deployed to the cloud</li>
+    </ul>
+    <div style="margin-top:1rem; background:#f1f4f9; padding:1rem 1.5rem; border-radius:0.8rem;">
+      <strong>💡 The best way to learn LangChain:</strong> master each concept in isolation, then combine them into something powerful.
+    </div>
+  </div>
+
+  <div class="footer">
+    🧠 Master LangChain one mini‑project at a time. Build 15 → Combine → Ship.
+  </div>
+
+</div>
+
+</body>
+</html>
